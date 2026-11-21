@@ -4,3 +4,7 @@ images/*.mov
 *.psd
 *.ai
 *.zip
+
+# Contact form backend
+server/node_modules/
+server/data/*.jsonl

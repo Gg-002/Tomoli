@@ -287,3 +287,5 @@ html[lang="zh-TW"] body{font-family:'Noto Sans TC','PingFang TC','Microsoft Jhen
 ::-webkit-scrollbar-track{background:#fff}
 ::-webkit-scrollbar-thumb{background:var(--line);border-radius:5px}
 ::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+
+.form-status.error{background:#fbe3dc;color:#b52d00}

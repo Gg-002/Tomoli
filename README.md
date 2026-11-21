@@ -24,7 +24,7 @@ Then open `http://localhost:8000`.
 
 1. Replace `SITE_CONFIG.whatsappNumber` in `script.js` with the real number in international format, without `+`, spaces, or punctuation.
 2. The site currently uses `service@foshangarmenthub.cn` as the configured contact email. Verify and replace it as needed before launch.
-3. Connect the inquiry form by setting `SITE_CONFIG.formEndpoint` and implementing the request in `initForms()`, or embed the chosen hosted-form submission method.
+3. Set `SITE_CONFIG.formEndpoint` in `script.js` to your deployed backend URL and run the backend in `server/` (see `server/README.md`).
 4. Replace all Unsplash demonstration images with licensed, optimized company photography. Update alt text to match each image.
 5. Add the real logo, favicon, Open Graph image, canonical URL, address, operating hours, social links, and domain.
 6. Replace certificate placeholders only with current, verifiable certificates and clarify which factory/entity each covers.
@@ -35,4 +35,6 @@ Then open `http://localhost:8000`.
 
 ## Form status
 
-The forms currently validate user input and show a demo completion notice. They do **not** send data or upload files. This is intentional for the initial placeholder version.
+The inquiry form now validates input, posts JSON to `SITE_CONFIG.formEndpoint`, and shows
+sending/success/error states. The backend in `server/` stores submissions to
+`server/data/inquiries.jsonl`. File uploads are not supported.
