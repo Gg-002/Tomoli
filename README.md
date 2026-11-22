@@ -36,5 +36,5 @@ Then open `http://localhost:8000`.
 ## Form status
 
 The inquiry form now validates input, posts JSON to `SITE_CONFIG.formEndpoint`, and shows
-sending/success/error states. The backend in `server/` stores submissions to
-`server/data/inquiries.jsonl`. File uploads are not supported.
+sending/success/error states. The backend in `server/` stores submissions in a SQLite
+database at `server/data/inquiries.db`. File uploads are not supported.

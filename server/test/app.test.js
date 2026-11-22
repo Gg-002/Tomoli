@@ -3,13 +3,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
+const { DatabaseSync } = require('node:sqlite');
 const { createApp } = require('../app.js');
 const { createStore } = require('../store.js');
 const { createRateLimiter } = require('../rateLimit.js');
 
 async function withServer({ rateLimiter } = {}, fn) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'tomoli-app-'));
-  const dataFile = path.join(dir, 'inquiries.jsonl');
+  const dataFile = path.join(dir, 'inquiries.db');
   const store = createStore(dataFile);
   const app = createApp({
     store,
@@ -24,16 +25,16 @@ async function withServer({ rateLimiter } = {}, fn) {
     await fn(base, store, dataFile, dir);
   } finally {
     await new Promise(resolve => server.close(resolve));
+    store.close();
     await fs.rm(dir, { recursive: true, force: true });
   }
 }
 
-async function readOrEmpty(file) {
-  try {
-    return await fs.readFile(file, 'utf8');
-  } catch {
-    return '';
-  }
+function queryInquiries(file) {
+  const db = new DatabaseSync(file);
+  const rows = db.prepare('SELECT * FROM inquiries').all();
+  db.close();
+  return rows;
 }
 
 test('GET /health returns ok', async () => {
@@ -61,9 +62,10 @@ test('POST /api/inquiry stores a valid submission', async () => {
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), { ok: true });
 
-    const text = await readOrEmpty(dataFile);
-    assert.match(text, /"name":"Jane Doe"/);
-    assert.match(text, /"email":"jane@example\.com"/);
+    const rows = queryInquiries(dataFile);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].name, 'Jane Doe');
+    assert.equal(rows[0].email, 'jane@example.com');
   });
 });
 
@@ -85,7 +87,7 @@ test('POST /api/inquiry rejects invalid input and does not store it', async () =
     const json = await res.json();
     assert.equal(json.ok, false);
     assert.deepEqual(Object.keys(json.errors).sort(), ['email', 'message', 'name']);
-    assert.equal(await readOrEmpty(dataFile), '');
+    assert.equal(queryInquiries(dataFile).length, 0);
   });
 });
 
@@ -105,7 +107,7 @@ test('POST /api/inquiry returns success for a honeypot submission without storin
 
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), { ok: true });
-    assert.equal(await readOrEmpty(dataFile), '');
+    assert.equal(queryInquiries(dataFile).length, 0);
   });
 });
 
@@ -127,7 +129,7 @@ test('POST /api/inquiry returns 429 when the rate limiter blocks the request', a
 
     assert.equal(res.status, 429);
     assert.deepEqual(await res.json(), { ok: false, error: 'Too many requests' });
-    assert.equal(await readOrEmpty(dataFile), '');
+    assert.equal(queryInquiries(dataFile).length, 0);
   });
 });
 

@@ -6,15 +6,15 @@ Date: 2026-11-21
 
 Make the existing static contact form (`contact.html`) actually send inquiries to a
 self-hosted backend, validate input, protect against basic spam, and store submissions
-to a file on the server. The frontend remains a static site; the backend is a small
+to a SQLite database on the server. The frontend remains a static site; the backend is a small
 Node.js + Express service living in this repository under `server/`.
 
 ## Non-goals
 
 - No file uploads (the current form has no attachment field).
 - No CAPTCHA integration (requires external keys; can be added later).
-- No email delivery (submissions are stored to a file; email can be added later).
-- No database. Storage uses an append-only JSON Lines file.
+- No email delivery (submissions are stored to a database; email can be added later).
+- Storage uses a SQLite database via Node's built-in `node:sqlite`.
 
 ## Architecture
 
@@ -23,7 +23,7 @@ Browser (contact.html + script.js)
   -> POST /api/inquiry (JSON)
   -> Express server (server/server.js)
   -> validate + spam checks
-  -> append JSON line to server/data/inquiries.jsonl
+  -> insert row into server/data/inquiries.db
   -> { ok: true } or { ok: false, error }
 ```
 
@@ -41,7 +41,7 @@ Files:
 - `server/server.js` — HTTP app and server bootstrap.
 - `server/app.js` — Express app factory (separated for testability).
 - `server/inquiry.js` — pure validation and serialization logic.
-- `server/store.js` — append-only JSON Lines storage.
+- `server/store.js` — SQLite storage.
 - `server/data/.gitkeep` — ensures the data directory exists.
 
 ### Endpoints
@@ -81,15 +81,15 @@ Spam protection:
 
 Storage:
 
-- Each accepted submission is serialized to one JSON line and appended to
-  `server/data/inquiries.jsonl`.
+- Each accepted submission is inserted as a row into the `inquiries` table in
+  `server/data/inquiries.db`.
 - Stored fields: `id`, `receivedAt`, `name`, `email`, `phone`, `message`.
 
 Configuration (environment variables, with defaults):
 
 - `PORT` (default `8787`)
 - `ALLOWED_ORIGIN` (default `*` for local development)
-- `DATA_FILE` (default `server/data/inquiries.jsonl`)
+- `DATA_FILE` (default `server/data/inquiries.db`)
 
 CORS:
 
@@ -161,18 +161,18 @@ Backend and shared validation logic use Node's built-in `node:test` runner.
 Test files:
 
 - `server/test/inquiry.test.js` — validation and serialization.
-- `server/test/store.test.js` — append-only storage behavior.
+- `server/test/store.test.js` — SQLite storage behavior.
 - `server/test/app.test.js` — HTTP endpoints, CORS, honeypot, and rate limiting.
 
 Frontend verification:
 
 - `form-core.js` validation is tested with `node:test`.
 - End-to-end: start the Express server and the static site, then submit a real request
-  with `curl` and confirm the inquiry appears in the JSON Lines file.
+  with `curl` and confirm the inquiry appears in the SQLite database.
 
 ## Acceptance criteria
 
-- A valid submission is stored in `server/data/inquiries.jsonl`.
+- A valid submission is stored in `server/data/inquiries.db`.
 - Invalid submissions are rejected without being stored.
 - A honeypot submission returns success but is not stored.
 - More than 5 submissions from one IP within 10 minutes are rejected with `429`.

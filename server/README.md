@@ -1,7 +1,7 @@
 # TOMOLI Contact Form Backend
 
 Small Node.js + Express service that receives the `contact.html` inquiry form and
-stores each submission as a JSON line in a file.
+stores each submission in a SQLite database.
 
 ## Run locally
 
@@ -36,14 +36,14 @@ The server listens on `http://localhost:8787`.
 | --- | --- | --- |
 | `PORT` | `8787` | Server port |
 | `ALLOWED_ORIGIN` | `*` | CORS origin for the static frontend |
-| `DATA_FILE` | `server/data/inquiries.jsonl` | Where submissions are appended |
+| `DATA_FILE` | `server/data/inquiries.db` | SQLite database file |
 
 Example for production:
 
 ```bash
 PORT=8787 \
 ALLOWED_ORIGIN=https://Gg-002.github.io \
-DATA_FILE=/var/lib/tomoli/inquiries.jsonl \
+DATA_FILE=/var/lib/tomoli/inquiries.db \
 npm start
 ```
 

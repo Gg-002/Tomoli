@@ -7,4 +7,4 @@ images/*.mov
 
 # Contact form backend
 server/node_modules/
-server/data/*.jsonl
+server/data/*.db*

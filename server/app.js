@@ -37,7 +37,7 @@ function createApp({ store, rateLimiter, allowedOrigin }) {
     }
 
     try {
-      await store.append(serializeInquiry(result.value));
+      store.insert(serializeInquiry(result.value));
       return res.json({ ok: true });
     } catch (err) {
       return res.status(500).json({ ok: false, error: 'Server error' });
