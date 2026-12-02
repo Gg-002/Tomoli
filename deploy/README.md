@@ -1,0 +1,91 @@
+# Deploy to Vultr + NameSilo
+
+This project has two parts that run together on one VPS:
+
+- Static site: served by nginx from the repository root.
+- Contact backend: Node.js + Express + SQLite, kept alive by PM2 on port `8787`.
+
+## 1. NameSilo DNS
+
+1. Log in to NameSilo and open **Manage My Domains**.
+2. Select your domain and open **DNS Records**.
+3. Add two A records:
+
+| Type | Host | Value |
+| --- | --- | --- |
+| A | `@` | 45.76.155.127 |
+| A | `www` | 45.76.155.127 |
+
+Delete any default A records that point elsewhere if they conflict.
+
+## 2. Create the Vultr server
+
+1. Deploy a new Vultr Cloud Compute instance.
+2. Choose **Ubuntu 22.04 LTS**.
+3. Choose a region close to your buyers (Singapore or Tokyo are common for overseas
+   customers).
+4. Note the public IPv4 address.
+5. In **Firewall**, make sure ports `22`, `80`, and `443` are open.
+
+## 3. Server setup
+
+SSH into the server as `root` (or the configured user), then:
+
+```bash
+apt update
+apt install -y nginx
+curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+apt install -y nodejs
+npm install -g pm2
+```
+
+Upload or clone this repository to `/home/ubuntu/Tomoli`, then install dependencies:
+
+```bash
+cd /home/ubuntu/Tomoli/server
+npm install --omit=dev
+```
+
+## 4. Configure nginx
+
+Copy `deploy/nginx.conf` as shown, then:
+
+```bash
+sudo cp deploy/nginx.conf /etc/nginx/sites-available/tomoli
+sudo ln -s /etc/nginx/sites-available/tomoli /etc/nginx/sites-enabled/
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+## 5. Start the backend with PM2
+
+Create the database directory first, then start PM2 from the repository root:
+
+```bash
+sudo mkdir -p /var/lib/tomoli
+sudo chown -R $USER:$USER /var/lib/tomoli
+
+cd /home/ubuntu/Tomoli
+pm2 start deploy/ecosystem.config.js
+pm2 save
+pm2 startup
+```
+
+Run the command printed by `pm2 startup` so the backend restarts after reboot.
+
+## 6. Point the frontend to the backend
+
+In `script.js`, set:
+
+```js
+formEndpoint: 'https://www.tomoliapparel.com/api/inquiry'
+```
+
+## 7. Enable HTTPS
+
+```bash
+apt install -y certbot python3-certbot-nginx
+certbot --nginx -d tomoliapparel.com -d www.tomoliapparel.com
+```
+
+After this, the site is available at `https://www.tomoliapparel.com`.

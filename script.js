@@ -1,7 +1,7 @@
 const SITE_CONFIG = {
   whatsappNumber: '16047679938',
   whatsappMessage: "Hello\nCan we help you?",
-  formEndpoint: ''
+  formEndpoint: 'https://www.tomoliapparel.com/api/inquiry'
 };
 
 const qs = (s, root = document) => root.querySelector(s);
