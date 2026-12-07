@@ -13,7 +13,7 @@
 - **Brand voice**: Confident, industrial, direct. Avoid hype words.
 
 **Pages (4 total)**:
-1. **Home** (`index.html`) — hero + Why us + What we offer + social newsroom.
+1. **Home** (`index.html`) — hero + Why us + What we offer + closing CTA band (`#start`).
 2. **Products** (`products.html`) — Children's Apparel + Adult's Apparel. Up to 10 photo slots per category, each with a caption (e.g. "dress") beneath.
 3. **About** (`about.html`) — Section 1 "Get to know us" (intro prose + stats), Section 2 "Core features" (5 cards with photos), Section 3 facility thumbnails (4 cards with captions).
 4. **Contact** (`contact.html`) — Section 1 location info (Location / Contact No / Email / Map), Section 2 Send Message form (Name / Email / Phone or WhatsApp / Message).
@@ -37,7 +37,7 @@
 ## 3. File map
 
 ```
-index.html          ← homepage (hero + why us + what we offer + social)
+index.html          ← homepage (hero + why us + what we offer + closing CTA)
 products.html       ← 2 categories: Children's Apparel + Adult's Apparel (10 photo slots each)
 about.html          ← 3 sections: Get to know us / Core features / Facility thumbnails
 contact.html        ← 2 sections: Location info (with map) + Send Message form
@@ -183,30 +183,16 @@ const SITE_CONFIG = {
 
 ---
 
-## 9b. Social media newsroom (index.html)
+## 9b. Closing CTA band (index.html)
 
-- Section ID: `#social`.
-- Layout: 2-column grid (`.social-grid`) — LinkedIn card + Instagram card.
-- Each card has:
-  - **Platform badge** (`.social-badge`): 46×46px rounded square with brand color.
-    - LinkedIn: solid `#0a66c2` + white "in"
-    - Instagram: classic 5-stop gradient (`#f09433 → #e6683c → #dc2743 → #cc2366 → #bc1888`) + white "IG"
-  - **Platform name + handle placeholder** (`.social-meta`).
-  - **Two post previews** (`.social-post`): white card with orange left bar, contains "Latest post" / "Previous post" eyebrow + sample body text.
-  - **Follow CTA** (`.social-follow`): outlined button linking to platform.
-- Card hover: translateY(-4px) + soft shadow.
-- Mobile: stacks to single column, follow button goes full-width.
-
-### State: HANDLE PLACEHOLDERS
-
-- `.social-handle` text is currently `"Handle to be configured"` for BOTH platforms.
-- `.social-follow` `href` is currently `#` for BOTH platforms.
-- Post body text is currently generic filler copy.
-- **Owner will provide real LinkedIn company URL + Instagram handle later.** When they do, update:
-  - `.social-handle` → `@their-handle`
-  - `.social-follow[href]` → real URL
-  - Post text → recent actual posts (manually, since static site)
-- Static site cannot auto-pull from LinkedIn / Instagram APIs — this is intentional manual placeholders.
+- Section ID: `#start`, class `.section.cta-band` — a light warm band (`--paper` → `--blush` gradient) that sits between the dark "What we offer" section and the dark footer.
+- Layout (`.cta-inner`): 2-column grid — copy left (eyebrow + display title + lead), action buttons right, bottom-aligned (`align-items:end`).
+- Copy: `cta.eyebrow` / `cta.title` / `cta.lead` (7 languages in `I18N`). Button labels reuse the existing `header.start_project` and `header.whatsapp` keys.
+- Buttons:
+  - `Start a Project` → `contact.html`, `.btn.btn-primary` (orange fill).
+  - `WhatsApp` → `.btn.btn-outline` + `data-whatsapp`, wired by `initWhatsApp()` in `script.js` (falls back to `#` if no number).
+- Mobile: stacks to one column at 980px; buttons go full-width at 680px.
+- History: this replaced the old social newsroom — LinkedIn/Instagram iframe cards, `.social-*` CSS and all `social.*` i18n keys were removed. Git history still has them if needed.
 
 ---
 
@@ -345,14 +331,11 @@ These items are still placeholders — DO NOT mark site as production-ready unti
 
 ## 14. Common tasks
 
-### Configure LinkedIn / Instagram when handles arrive
+### Change the closing CTA copy (index.html)
 
-1. In `index.html`, search for `social-handle` (×2) and `data-platform` (×2).
-2. Replace `"Handle to be configured"` with the real `@handle`.
-3. Replace `href="#"` on `.social-follow` with real profile URL.
-4. Replace the two placeholder post bodies per card with the most recent 2 real posts.
-5. Bump cache version.
-6. Commit + push.
+1. Edit the inline English text inside the `data-i18n="cta.*"` tags in `index.html` (or the button labels via `header.start_project` / `header.whatsapp`).
+2. Update the matching `cta.eyebrow` / `cta.title` / `cta.lead` entries in **all 7** language blocks in `script.js`.
+3. Bump cache version, commit + push.
 
 ### Add a product photo to Products page
 1. Drop image into `factory photo/products/` (or wherever you keep assets).
