@@ -35,7 +35,7 @@ Home is the only page with `og:` tags (no `og:image`, no `canonical`, no favicon
 | Markup | HTML5, one file per page, mostly one long line per section |
 | Styles | single `styles.css` (~33 KB, hand-written, no preprocessor) |
 | Scripts | single `script.js` (~80 KB: i18n dictionary + 8 small functions) |
-| Images | local files under `images/` — one exception: about feature 05 still hotlinks Unsplash (§16) |
+| Images | local WebP under `images/opt/` (originals kept in `images/`; ~6.9 MB served vs ~126 MB of sources) |
 | Fonts | Google Fonts via `@import` at the top of `styles.css`: Barlow Condensed (500–800) + DM Sans (400–600) |
 | Build | none |
 | Version control | git, branch `master`, remote `github.com/Gg-002/Tomoli` |
@@ -58,8 +58,9 @@ images/
   home/             12 files — hero + why-us / what-we-offer photos
   products/children/ 93 product photos
   products/adult/    21 product photos
-  about/             9 files — feature photos + facility shots
+  about/             10 files — feature photos + facility shots
   contact/           1 file — contact hero
+  opt/               generated WebP the HTML points at (135 files, ~6.9 MB)
 
 scripts/            legacy one-off Python helpers (Windows paths, not wired into the site)
 README.md           pre-launch checklist (currently stale — see §16)
@@ -147,7 +148,8 @@ Add a product photo:
 
 ```html
 <figure class="product-card">
-  <img src="images/products/children/kids-example-01.jpg" alt="Caption in words">
+  <img src="images/opt/products/children/kids-example-01.webp"
+       loading="lazy" decoding="async" alt="Caption in words">
   <figcaption>Two-Piece Set</figcaption>
 </figure>
 ```
@@ -326,7 +328,9 @@ The header collapses into the hamburger drawer below 680px, and the hero image m
 
 ## 13. Media and assets
 
-- Almost all imagery is local under `images/` (logo, home, products/children, products/adult, about, contact). **Exception:** about feature 05 ("shipping & export") still points at an `images.unsplash.com` URL. Formats are mixed `.jpg/.jpeg/.png`; keep the filename when replacing a file so the HTML need not change.
+- **Two trees**: `images/` holds the source photos (PNG/JPG, ~126 MB); `images/opt/` holds the WebP files the HTML serves (135 files, ~6.9 MB). Reference `images/opt/` in markup.
+- Sizes: product photos 600px wide, page heroes 1400px, everything else 900px; WebP quality 82 (Pillow). Regenerate when a source photo changes.
+- `<img>` tags: `loading="lazy" decoding="async"` everywhere except page heroes (`loading="eager" fetchpriority="high"`).
 - Product photos are cut-outs on a plain background — the cards render them with `object-fit:contain` on `--paper`.
 - `.gitignore` excludes `images/*.mp4`, `images/*.mov`, `*.psd`, `*.ai`, `*.zip` (large binaries). The About video is therefore not in the repo.
 - `scripts/` holds three one-off Python helpers (`copy_products.py`, `update_home.py`, `update_products.py`) written against Windows paths. They are historical, not part of the build — do not wire them into anything.
@@ -340,20 +344,20 @@ The header collapses into the hamburger drawer below 680px, and the hero image m
 - [ ] **Head metadata**: favicon, canonical URL, `og:image`, and `og:` tags on the three inner pages (only home has them).
 - [ ] **Map**: confirm the embed points at the real address (`q=童服城E座`) or replace with a proper embed.
 - [ ] **Claims**: verify 30+ years, 100,000+ m², 500+ workers, 100+ machines with the client before launch.
-- [ ] **Last remote image**: replace the Unsplash hotlink on about feature 05 with a local photo.
 - [ ] **Legal**: privacy + terms pages.
 - [ ] **Translations**: native-speaker review of all 7 blocks.
-- [ ] **Audits**: accessibility, link check, mobile, performance (products page loads 114 photos).
+- [ ] **Audits**: accessibility, link check, mobile, performance (products page now serves 114 WebP photos, ~4.8 MB total).
 
 ---
 
 ## 15. Common tasks
 
 ### Add a product photo
-1. Drop the file into `images/products/children/` or `images/products/adult/`.
-2. Add a `<figure class="product-card">` block inside the matching `.product-grid` (snippet in §5.2).
-3. Write the caption in English; the lightbox wiring is automatic.
-4. Commit.
+1. Drop the original into `images/products/children/` or `images/products/adult/`.
+2. Export a WebP into `images/opt/products/<category>/` at 600px wide, quality 82 (see §13).
+3. Add a `<figure class="product-card">` block pointing at that file (snippet in §5.2).
+4. Write the caption in English; the lightbox wiring is automatic.
+5. Commit.
 
 ### Change visible copy
 1. Edit the inline English text inside its `data-i18n` element.
@@ -392,7 +396,7 @@ These are real mismatches between the code and the intended state — fix when t
 5. **`meta.desc.*` translations exist but are never applied** — `applyLanguage()` only updates `document.title`.
 6. **`README.md` is stale**: it mentions `gallery.html` / `factories.html` (which do not exist), port 8000, and calls the site English-only.
 7. **`.reveal` animation is neutralised** by a later `.reveal{opacity:1;transform:none}` rule — content always shows; the class is cosmetic only.
-8. **One remote image** survives in `about.html` (feature 05, `images.unsplash.com`); every other photo is local.
+
 
 ---
 
