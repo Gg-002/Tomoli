@@ -266,3 +266,21 @@ html[lang="zh-TW"] body{font-family:'Noto Sans TC','PingFang TC','Microsoft Jhen
 .cta-actions .btn{padding:16px 26px;font-size:13px;letter-spacing:.05em;text-transform:uppercase}
 @media(max-width:980px){.cta-inner{grid-template-columns:1fr}.cta-actions{justify-content:flex-start}}
 @media(max-width:680px){.cta-actions{width:100%}.cta-actions .btn{width:100%}}
+
+/* Mobile header: the lang select + hamburger already fill a phone width;
+   the two header CTAs overflowed the viewport (doc scrollWidth 479 @ 390px).
+   WhatsApp stays available as the floating button, project CTA lives in the page. */
+@media(max-width:680px){
+  .site-header .nav-actions .btn-wa-outline,
+  .site-header .nav-actions .btn-start{display:none}
+  .nav{gap:14px}
+  .lang-select{padding:8px 26px 8px 10px;font-size:11px}
+}
+
+/* Very narrow phones (<=400px): shrink logo/menu/lang so the header fits. */
+@media(max-width:400px){
+  .nav{gap:8px}
+  .site-header .logo img{height:30px}
+  .menu-toggle{font-size:12px}
+  .lang-select{padding:6px 20px 6px 8px;font-size:10px}
+}

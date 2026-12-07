@@ -2,7 +2,7 @@
 
 > Static B2B lead-generation website for a Foshan (China) garment manufacturer. 4 pages, vanilla HTML/CSS/JS, **7 languages**, no build step. This file replaces the earlier Codex-style AGENTS.md.
 
-Last verified against the code: **2026-12-07** (assets at `?v=82`).
+Last verified against the code: **2026-12-07** (assets at `?v=83`).
 
 ---
 
@@ -195,6 +195,7 @@ Plus a submit button (`contact.form.submit`) and the note "Demo form — does no
 - `.nav` is 82px tall (64px below 680px).
 - Centre: 4 links only — Home / Products / About / Contact. Inner pages hard-code `class="active"` on their own link; the home link has no `active`.
 - Right: language `<select id="lang-select">` (7 options), `.btn-wa-outline` "WhatsApp", `.btn-start` "Start a Project" → `contact.html`. **The Contact page omits the Start a Project button** (no markup, not CSS).
+- **Header CTAs are hidden on mobile** (≤680px): `.btn-wa-outline` and `.btn-start` trigger horizontal overflow (doc width 479px at a 390px viewport), so they are hidden; WhatsApp stays as the floating button and Start a Project lives in the CTA band. At ≤400px the logo (30px tall), MENU label and language select shrink so the header fits 320px.
 - Mobile (≤680px): `.menu-toggle` hamburger with `aria-controls="nav-links"`, toggles `.nav-links.open` + `body.menu-open` (scroll lock), and swaps its own label between `menu_open` / `menu_close` via JS.
 
 ### Footer (`.footer`)
@@ -288,10 +289,10 @@ Every user-facing string exists in two places that must stay in sync:
 
 ## 10. Cache busting
 
-All four pages reference `styles.css?v=82` and `script.js?v=82` (2 refs per page). When CSS or JS actually changes, bump the number in **all four** files to the same value:
+All four pages reference `styles.css?v=83` and `script.js?v=83` (2 refs per page). When CSS or JS actually changes, bump the number in **all four** files to the same value:
 
 ```bash
-sed -i 's/?v=82/?v=83/g' index.html products.html about.html contact.html
+sed -i 's/?v=83/?v=84/g' index.html products.html about.html contact.html
 ```
 
 HTML-only edits do not need a bump (the HTML itself is not versioned), but bumping is harmless.
@@ -319,6 +320,7 @@ Breakpoints: **980px** (tablet) and **680px** (phone); plus `prefers-reduced-mot
 | `.thumb-grid` | 4 columns | 2 | 1 |
 | `.about-stats` / `.contact-info` | 4 columns | 2 | 1 |
 | `.nav` height | 82px | 82px | 64px |
+| header CTAs (WhatsApp / Start a Project) | shown | shown | hidden (overflow fix) |
 | `.whatsapp-float` | 58px / 24px offset | — | 52px / 18px |
 | `.cta-inner` | 2 columns | 1 column | buttons full width |
 
