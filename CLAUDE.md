@@ -2,7 +2,7 @@
 
 > Static B2B lead-generation website for a Foshan (China) garment manufacturer. 4 pages, vanilla HTML/CSS/JS, **7 languages**, no build step. This file replaces the earlier Codex-style AGENTS.md.
 
-Last verified against the code: **2026-12-07** (assets at `?v=83`).
+Last verified against the code: **2026-12-07** (assets at `?v=84`).
 
 ---
 
@@ -10,7 +10,8 @@ Last verified against the code: **2026-12-07** (assets at `?v=83`).
 
 - **What**: one direct gateway to specialised garment manufacturing in Foshan, Guangdong — children's apparel first, plus adult apparel, knitwear, sportswear and denim. OEM / ODM, "since 2000" positioning.
 - **Audience**: overseas buyers — independent brands, e-commerce sellers, wholesalers, sourcing teams.
-- **Form**: pure static site, no backend, no build step. The inquiry form is a **demo**: it has no `action`, no `submit` handler, and `novalidate` — submitting just reloads the page.
+- **Stack**: static front-end plus a small Node/Express backend for the inquiry form (`server/`, SQLite, PM2 on the VPS). The static pages need no build step; the backend is optional for local preview.
+- **Form**: `contact.html` posts JSON to `SITE_CONFIG.formEndpoint` (`https://www.tomoliapparel.com/api/inquiry` in production). Validation lives in `form-core.js` (shared with the server), a hidden `website` field is the honeypot, and results render in `.form-status`.
 - **Languages**: 7 — `en` (default), `id`, `th`, `ru`, `ar` (RTL), `zh-TW`, `tl`. Contract in §9.
 - **Brand voice**: confident, industrial, direct. No hype words, no invented numbers.
 - **Preview**: `python3 -m http.server 8080` from this folder, then open `http://127.0.0.1:8080`. Any static server works; there is nothing to build.
@@ -34,10 +35,12 @@ Home is the only page with `og:` tags (no `og:image`, no `canonical`, no favicon
 |---|---|
 | Markup | HTML5, one file per page, mostly one long line per section |
 | Styles | single `styles.css` (~33 KB, hand-written, no preprocessor) |
-| Scripts | single `script.js` (~80 KB: i18n dictionary + 8 small functions) |
+| Scripts | `script.js` (i18n dictionary + nav/reveal/gallery/form/WhatsApp) + `form-core.js` (inquiry validator shared with the backend) |
 | Images | local WebP under `images/opt/` (originals kept in `images/`; ~6.9 MB served vs ~126 MB of sources) |
 | Fonts | Google Fonts via `@import` at the top of `styles.css`: Barlow Condensed (500–800) + DM Sans (400–600) |
-| Build | none |
+| Build | none for the static site; the backend needs one `npm install` in `server/` |
+| Backend | `server/` — Node + Express, SQLite storage, rate limiting, `POST /api/inquiry` on port 8787 |
+| Deploy | nginx + PM2 on a Vultr VPS (`deploy/`), plus a GitHub Pages workflow for the static copy |
 | Version control | git, branch `master`, remote `github.com/Gg-002/Tomoli` |
 
 ---
@@ -48,10 +51,10 @@ Home is the only page with `og:` tags (no `og:image`, no `canonical`, no favicon
 index.html          home: hero, why-us, what-we-offer, closing CTA
 products.html       2 categories: children (93 photos) + adult (21 photos), click-to-zoom lightbox
 about.html          intro + stats + factory video, 5 core features, facility thumbnails
-contact.html        location info + map, demo inquiry form
+contact.html        location info + map, inquiry form (posts to the backend)
 
 styles.css          every style; design tokens in :root
-script.js           SITE_CONFIG, I18N (7 × 85 keys), nav, reveals, lightbox, form prefill, WhatsApp
+script.js           SITE_CONFIG, I18N (7 × 88 keys), nav, reveals, lightbox, form submit, WhatsApp
 
 images/
   logo/tomoli-logo.png
@@ -62,6 +65,11 @@ images/
   contact/           1 file — contact hero
   opt/               generated WebP the HTML points at (135 files, ~6.9 MB)
 
+form-core.js        shared inquiry validator (browser + Node server)
+server/             Node/Express + SQLite backend for POST /api/inquiry
+deploy/             nginx + PM2 production config for the VPS
+.github/workflows/  GitHub Pages deployment workflow
+docs/               contact-form design spec
 scripts/            legacy one-off Python helpers (Windows paths, not wired into the site)
 README.md           pre-launch checklist (currently stale — see §16)
 CLAUDE.md           this file
@@ -176,7 +184,7 @@ Add a product photo:
 | Phone No / WhatsApp | optional, `autocomplete="tel"` |
 | Message | `required` textarea |
 
-Plus a submit button (`contact.form.submit`) and the note "Demo form — does not submit. Wire to backend endpoint before launch." The form is `novalidate` and has no JS handler.
+Plus a hidden honeypot (`#website`, positioned off-screen), a `.form-status` live region, the submit button (`contact.form.submit`) and the note "We usually reply within one business day.". `script.js` intercepts submit, validates through `form-core.js`, posts JSON to `SITE_CONFIG.formEndpoint` and renders success/error in `.form-status`.
 
 ---
 
@@ -255,7 +263,7 @@ const SITE_CONFIG = {
 Every user-facing string exists in two places that must stay in sync:
 
 1. **Inline English default** — the text inside `<tag data-i18n="key">…</tag>`. This is what crawlers and pre-JS visitors see.
-2. **Translations** — `const I18N` in `script.js`, seven blocks: `en, id, th, ru, ar, zh-TW, tl`. **85 keys per block** (595 entries today). Blocks must stay key-identical; a missing key silently falls back to whatever the HTML says.
+2. **Translations** — `const I18N` in `script.js`, seven blocks: `en, id, th, ru, ar, zh-TW, tl`. **88 keys per block** (616 entries today). Blocks must stay key-identical; a missing key silently falls back to whatever the HTML says.
 
 ### Runtime
 
@@ -289,10 +297,10 @@ Every user-facing string exists in two places that must stay in sync:
 
 ## 10. Cache busting
 
-All four pages reference `styles.css?v=83` and `script.js?v=83` (2 refs per page). When CSS or JS actually changes, bump the number in **all four** files to the same value:
+All four pages reference `styles.css?v=84` and `script.js?v=84` (2 refs per page). When CSS or JS actually changes, bump the number in **all four** files to the same value:
 
 ```bash
-sed -i 's/?v=83/?v=84/g' index.html products.html about.html contact.html
+sed -i 's/?v=84/?v=85/g' index.html products.html about.html contact.html
 ```
 
 HTML-only edits do not need a bump (the HTML itself is not versioned), but bumping is harmless.
@@ -341,7 +349,7 @@ The header collapses into the hamburger drawer below 680px, and the hero image m
 
 ## 14. Pre-launch checklist
 
-- [ ] **Contact form**: add an endpoint + submit handler (+ spam protection, consent, success/error states). Today it submits nowhere.
+- [ ] **Contact form**: deploy the backend and point `SITE_CONFIG.formEndpoint` at it (server + PM2 + nginx `/api` proxy per `deploy/`); add consent logging if required.
 - [ ] **Factory video**: host `images/第三版英文版.mp4` somewhere or remove `.about-video`.
 - [ ] **Head metadata**: favicon, canonical URL, `og:image`, and `og:` tags on the three inner pages (only home has them).
 - [ ] **Map**: confirm the embed points at the real address (`q=童服城E座`) or replace with a proper embed.
@@ -378,6 +386,11 @@ The header collapses into the hamburger drawer below 680px, and the hero image m
 ### Rotate the closing CTA copy
 Edit `cta.eyebrow` / `cta.title` / `cta.lead` in the HTML and in all 7 blocks; the button labels come from `header.start_project` / `header.whatsapp`.
 
+### Run the inquiry backend locally
+1. `cd server && npm install && npm start` (listens on `http://localhost:8787`).
+2. Point `SITE_CONFIG.formEndpoint` at `http://localhost:8787/api/inquiry` while testing.
+3. `npm test` runs the server suite (`node:test`).
+
 ### Verify locally
 ```bash
 python3 -m http.server 8080
@@ -394,7 +407,7 @@ These are real mismatches between the code and the intended state — fix when t
 1. **`script.js` header comment** (around line 22) still lists only 5 languages (en, id, th, ru, ar). `SUPPORTED_LANGS` correctly has 7.
 2. **`initForms()`** tries to prefill `form.elements.category` from `?category=`, but no form has a category field — dead code.
 3. **`initGallery()`** supports `.filter-btn` / `[data-category]` filtering, but no page ships those elements — only the lightbox part is live.
-4. **Unused CSS**: `.hero-*` (an older hero layout, no page uses it), `.form-status`, `.consent`, `.field-error`, `.news-*` / `.gallery-*` / `.process` / `.customer-*` leftovers. Safe to delete in a dedicated cleanup, not opportunistically.
+4. **Unused CSS**: `.hero-*` (an older hero layout, no page uses it), `.consent`, `.news-*` / `.gallery-*` / `.process` / `.customer-*` leftovers. (`.form-status` / `.field-error` are now used by the form.) Safe to delete in a dedicated cleanup, not opportunistically.
 5. **`meta.desc.*` translations exist but are never applied** — `applyLanguage()` only updates `document.title`.
 6. **`README.md` is stale**: it mentions `gallery.html` / `factories.html` (which do not exist), port 8000, and calls the site English-only.
 7. **`.reveal` animation is neutralised** by a later `.reveal{opacity:1;transform:none}` rule — content always shows; the class is cosmetic only.

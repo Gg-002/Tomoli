@@ -284,3 +284,6 @@ html[lang="zh-TW"] body{font-family:'Noto Sans TC','PingFang TC','Microsoft Jhen
   .menu-toggle{font-size:12px}
   .lang-select{padding:6px 20px 6px 8px;font-size:10px}
 }
+
+/* Contact form status (merged from origin: form backend) */
+.form-status.error{background:#fbe3dc;color:#b52d00}
