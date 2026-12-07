@@ -89,3 +89,33 @@ certbot --nginx -d tomoliapparel.com -d www.tomoliapparel.com
 ```
 
 After this, the site is available at `https://www.tomoliapparel.com`.
+
+## 8. Updating an existing deployment
+
+After a `git push`, update the VPS like this:
+
+```bash
+cd /home/ubuntu/Tomoli
+git status                  # the server copy must be clean; stash or reset if not
+git pull origin master
+
+cd server && npm install --omit=dev && cd ..
+pm2 reload tomoli-contact
+
+sudo cp deploy/nginx.conf /etc/nginx/sites-available/tomoli
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+Notes:
+
+- If the site was originally copied with `scp`/`rsync` instead of cloned, either clone it properly
+  (`git clone https://github.com/Gg-002/Tomoli /home/ubuntu/Tomoli`) or rsync the new files over;
+  keep `/var/lib/tomoli` outside the repo so the SQLite database is never overwritten.
+- `nginx.conf` now enables gzip for CSS/JS and adds cache headers. Without it the new WebP images
+  load fast but `styles.css` / `script.js` are still sent uncompressed and revalidated on every visit.
+- `images/*.mp4` is git-ignored: the About video stays missing until you copy it to the server.
+- After `certbot --nginx`, make the TLS block use `listen 443 ssl http2;` (nginx 1.18 does not
+  support the standalone `http2 on;` directive) and `sudo systemctl reload nginx`.
+- Verify: `curl -sI https://www.tomoliapparel.com/styles.css | grep -i content-encoding` should say `gzip`,
+  and `curl -sI https://www.tomoliapparel.com/images/opt/home/hero-1.webp` should show `Cache-Control`.
+
