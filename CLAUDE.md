@@ -1,22 +1,30 @@
 # TOMOLI Website — CLAUDE.md
 
-> Static B2B lead-generation website for Foshan (China) garment manufacturing. 4 pages, vanilla HTML/CSS/JS, **multilingual (7 languages)**, no build step. Replaces a Codex-style AGENTS.md.
+> Static B2B lead-generation website for a Foshan (China) garment manufacturer. 4 pages, vanilla HTML/CSS/JS, **7 languages**, no build step. This file replaces the earlier Codex-style AGENTS.md.
+
+Last verified against the code: **2026-12-07** (assets at `?v=82`).
 
 ---
 
 ## 1. Project at a glance
 
-- **What**: One direct gateway to specialized garment manufacturing across Foshan — kids' & adult clothing, activewear, knitwear, denim. OEM / ODM support since 2000.
-- **Audience**: Overseas buyers (independent brands, e-commerce sellers, wholesalers, global sourcing teams).
-- **Form**: Static site, no backend. Form is demo-only — does NOT submit.
-- **Languages**: 7 supported — `en` (English, default), `id` (Indonesian), `th` (Thai), `ru` (Russian), `ar` (Arabic, RTL), `zh-TW` (Traditional Chinese), `tl` (Filipino/Tagalog). See §9c for the i18n contract.
-- **Brand voice**: Confident, industrial, direct. Avoid hype words.
+- **What**: one direct gateway to specialised garment manufacturing in Foshan, Guangdong — children's apparel first, plus adult apparel, knitwear, sportswear and denim. OEM / ODM, "since 2000" positioning.
+- **Audience**: overseas buyers — independent brands, e-commerce sellers, wholesalers, sourcing teams.
+- **Form**: pure static site, no backend, no build step. The inquiry form is a **demo**: it has no `action`, no `submit` handler, and `novalidate` — submitting just reloads the page.
+- **Languages**: 7 — `en` (default), `id`, `th`, `ru`, `ar` (RTL), `zh-TW`, `tl`. Contract in §9.
+- **Brand voice**: confident, industrial, direct. No hype words, no invented numbers.
+- **Preview**: `python3 -m http.server 8080` from this folder, then open `http://127.0.0.1:8080`. Any static server works; there is nothing to build.
 
-**Pages (4 total)**:
-1. **Home** (`index.html`) — hero + Why us + What we offer + closing CTA band (`#start`).
-2. **Products** (`products.html`) — Children's Apparel + Adult's Apparel. Up to 10 photo slots per category, each with a caption (e.g. "dress") beneath.
-3. **About** (`about.html`) — Section 1 "Get to know us" (intro prose + stats), Section 2 "Core features" (5 cards with photos), Section 3 facility thumbnails (4 cards with captions).
-4. **Contact** (`contact.html`) — Section 1 location info (Location / Contact No / Email / Map), Section 2 Send Message form (Name / Email / Phone or WhatsApp / Message).
+### Pages
+
+| # | File | `<title>` | Sections, in order |
+|---|---|---|---|
+| 1 | `index.html` | TOMOLI \| Your Direct Gateway to Garment Manufacturing | `.page-hero.home-hero` → `#why-us` → `.section.dark` ("What we offer") → `#start` CTA band |
+| 2 | `products.html` | Products \| TOMOLI | `.page-hero` → `#children` → `#adult` (`.section.dark`) |
+| 3 | `about.html` | About Us \| TOMOLI | `.page-hero` → `#intro` → `#features` (dark) → `#facility` |
+| 4 | `contact.html` | Contact \| TOMOLI | `.page-hero` → `#location` → `#message` (dark) |
+
+Home is the only page with `og:` tags (no `og:image`, no `canonical`, no favicon anywhere).
 
 ---
 
@@ -24,372 +32,377 @@
 
 | Layer | Choice |
 |---|---|
-| Markup | HTML5, one file per page |
-| Styles | Single `styles.css` (vanilla CSS, no preprocessor) |
-| Scripts | Single `script.js` (vanilla JS, no framework) |
-| Images | Unsplash URLs as placeholders — replace before launch |
-| Fonts | Google Fonts: Barlow Condensed (display) + DM Sans (body) |
-| Build | None — open `index.html` directly or serve with `python -m http.server` |
-| Version control | Git + GitHub (`Gg-002/foshangarmenthub`) |
+| Markup | HTML5, one file per page, mostly one long line per section |
+| Styles | single `styles.css` (~33 KB, hand-written, no preprocessor) |
+| Scripts | single `script.js` (~80 KB: i18n dictionary + 8 small functions) |
+| Images | local files under `images/` — one exception: about feature 05 still hotlinks Unsplash (§16) |
+| Fonts | Google Fonts via `@import` at the top of `styles.css`: Barlow Condensed (500–800) + DM Sans (400–600) |
+| Build | none |
+| Version control | git, branch `master`, remote `github.com/Gg-002/Tomoli` |
 
 ---
 
 ## 3. File map
 
 ```
-index.html          ← homepage (hero + why us + what we offer + closing CTA)
-products.html       ← 2 categories: Children's Apparel + Adult's Apparel (10 photo slots each)
-about.html          ← 3 sections: Get to know us / Core features / Facility thumbnails
-contact.html        ← 2 sections: Location info (with map) + Send Message form
+index.html          home: hero, why-us, what-we-offer, closing CTA
+products.html       2 categories: children (93 photos) + adult (21 photos), click-to-zoom lightbox
+about.html          intro + stats + factory video, 5 core features, facility thumbnails
+contact.html        location info + map, demo inquiry form
 
-styles.css          ← all styles (CSS variables in :root)
-script.js           ← navigation, reveal-on-scroll, WhatsApp wiring
-README.md           ← pre-launch checklist (form endpoint, real images, certificates, etc.)
-CLAUDE.md           ← this file — project context for future Claude sessions
-factory photo/      ← local photo asset (kept for reference, not yet wired in)
-reference/          ← design reference images uploaded by owner (not deploy assets)
+styles.css          every style; design tokens in :root
+script.js           SITE_CONFIG, I18N (7 × 85 keys), nav, reveals, lightbox, form prefill, WhatsApp
+
+images/
+  logo/tomoli-logo.png
+  home/             12 files — hero + why-us / what-we-offer photos
+  products/children/ 93 product photos
+  products/adult/    21 product photos
+  about/             9 files — feature photos + facility shots
+  contact/           1 file — contact hero
+
+scripts/            legacy one-off Python helpers (Windows paths, not wired into the site)
+README.md           pre-launch checklist (currently stale — see §16)
+CLAUDE.md           this file
 ```
-
-**GitHub**: https://github.com/Gg-002/foshangarmenthub (auto-push on commit).
 
 ---
 
 ## 4. Design system
 
-### Colors (CSS custom properties in `:root`)
+### 4.1 Colour tokens (`:root`)
 
-| Variable | Value | Use |
+| Token | Value | Used for |
 |---|---|---|
-| `--ink` | `#14201d` | Body text, dark UI |
-| `--paper` | `#f2f0e9` | Page background, light surfaces |
-| `--orange` | `#ff5a1f` | Brand accent, eyebrows, CTAs, "Since 2000", category highlights |
-| `--muted` | `#66716e` | Secondary text |
-| `--line` | `rgba(20,32,29,.18)` | Borders, dividers |
-| Dark utility bar | `#0b1210` | Top black strip + footer + WhatsApp float |
-| WhatsApp green | `#25D366` | Floating button only |
+| `--ink` | `#1a2b3c` | body text, dark sections, utility bar, footer text |
+| `--ink-deep` | `#0e1a25` | deepest dark accents |
+| `--paper` | `#faf6f0` | page background |
+| `--orange` | `#ff5a1f` | eyebrows, links, CTAs, numbers, focus rings |
+| `--muted` | `#5a6b7a` | secondary copy, leads on light |
+| `--line` | `rgba(26,43,60,.10)` | borders and dividers |
+| `--white` | `#ffffff` | cards on dark, button text |
+| `--max` | `1240px` | container max width |
 
-### Typography
+Pastel accents (page heroes and the CTA band):
 
-- **Display** (headings): `'Barlow Condensed', sans-serif` — weight 800, uppercase, tight tracking.
-- **Body**: `'DM Sans', sans-serif` — weights 400/500/600/700.
-- Hero title size: `clamp(70px, 11vw, 140px)` on desktop, `54px` on mobile.
-- Subtitle: `clamp(19px, 1.75vw, 26px)`, weight 700, uppercase.
-- Eyebrow: 12–13px, weight 700, uppercase, orange, with a leading horizontal rule.
+| Token | Value | Where |
+|---|---|---|
+| `--mint` / `--mint-deep` | `#e6eee2` / `#b8d0b8` | `.page-hero` gradient |
+| `--blush` / `--blush-deep` | `#fce8e0` / `#f5c8b6` | `.cta-band` gradient |
+| `--sky` / `--sky-deep` | `#e3edf4` / `#b8d0e3` | available accent |
+| `--cream` / `--cream-deep` | `#f7eedb` / `#e8d4a8` | available accent |
+| `--warm` / `--warm-deep` | `#fef0d4` / `#f5d28a` | available accent |
+| `--sage` | `#bcc8bb` | image placeholders |
 
-### Logo
+- Dark sections are `.section.dark` (background `--ink`, white text; `.dark .lead` turns `#aab5b1`).
+- The footer is **not** dark: `#f3eee5` cream with ink text.
+- WhatsApp green `#25D366` is used only by the floating button.
 
-- Text: `TOMOLI` (dark `--ink`), single span.
-- On dark sections the logo can invert; on light sections it stays dark.
-- The "T" of "TOMOLI" defines the left content edge.
+### 4.2 Typography
+
+- **Display**: `'Barlow Condensed', sans-serif`, weight 800, uppercase, letter-spacing -0.025em, line-height 0.92 — the `.display` class.
+- **Body**: `'DM Sans', sans-serif`, 16px / 1.6, weights 400–600.
+- `.section-title`: `clamp(44px, 6vw, 82px)`, max-width 850px.
+- `.page-hero-text h1, h2`: `clamp(36px, 4.5vw, 72px)`, max-width 560px.
+- `.lead`: `clamp(18px, 2vw, 23px)`, colour `--muted`.
+- `.eyebrow`: 13px, 700, uppercase, `--orange`, with a 28×2px rule (`::before`).
+- Mobile hero title is 34px (see the 680px block).
+
+### 4.3 Layout and components
+
+- Container: `width:min(calc(100% - 40px), 1240px)` (28px gutters below 680px).
+- `.section`: 110px vertical padding + top border; 75px below 680px.
+- `.section-head`: flex row, title left / lead right (stacks below 680px).
+- Cards: `.offer-card` (home), `.product-card` (products, 3:4 `object-fit:contain`), `.feature-card` (about, dark), `.thumb-card` (facility, 3:2 `cover`).
+- Buttons: `.btn` base, `.btn-primary` (orange fill, ink text — CTA band), `.btn-outline` (white, ink border), `.btn-start` (orange, white text — header), `.btn-wa-outline` (white, ink border — header).
+- Focus styling is thin: form fields get `outline:3px solid rgba(255,90,31,.25)`, `.lang-select` gets a 2px orange outline, and `.skip-link` appears on focus. There is no global `:focus-visible` ring — treat that as an a11y item (§14).
+- Products grid uses `direction:rtl` so cards fill right-to-left; do not "fix" it without checking the visual order.
+
+### 4.4 Motion
+
+- `.reveal` + `.visible` are wired in `initReveals()` with an IntersectionObserver (threshold 0.12, unhooks after first hit).
+- With no JS every `.reveal` element still renders (a later `.reveal{opacity:1;transform:none}` rule neutralises the animation), so content is never hidden.
+- `prefers-reduced-motion: reduce` kills transitions and smooth scrolling.
 
 ---
 
-## 5. Hero section (`index.html`)
+## 5. Page anatomy
 
-- Background: cream `--paper`.
-- Layout: full-width 2-column grid (1fr / 1fr). Image extends to right viewport edge.
-- Padding: 100px top/bottom, left/right padded to align with logo "T".
-- Total height: ~680px (tuned to fit in viewport without scrolling on most laptops).
-- Right column: `min-height: 680px` matching copy height; image is `position:absolute; inset:0; object-fit:cover`.
+### 5.1 Home (`index.html`)
 
-### Hero content order (top to bottom)
+1. **Hero** — `.page-hero.home-hero`: copy left (eyebrow "Guangdong, China", h1 "One-Stop Children Apparel Manufacturer in China", lead), image right (`images/home/hero-1.png`). 2 columns, `min-height:540px`, gradient `--paper` → `--mint`.
+2. **Why us** (`#why-us`) — 4 `.offer-card`: integrated supply chain, competitive pricing, flexible volumes, process & quality control. Photos alternate above/below the text (`.offer-image` / `.offer-image-top`).
+3. **What we offer** (`.section.dark`) — 4 `.offer-card`: 30+ years, product specialisation, OEM & ODM, production capacity.
+4. **Closing CTA** (`#start`) — see §8.
 
-1. Eyebrow: `One hub. The right factory.` — orange, with leading horizontal rule.
-2. Title: `Made with / Profession` (uppercase, huge).
-3. Subtitle: 1-line value prop — `Direct Factory With No Middlemen`.
-4. Specialised-in tag: bordered box with orange left bar; `Specialised in` label (dark, divider-right) + categories in orange.
+### 5.2 Products (`products.html`)
 
----
+- `.page-hero` with h2 "From Fabric to Diverse Finishes" + lead (text lives under `products.hero.*`).
+- `#children` — light section, `.product-grid` (5 columns) of `.product-card` figures: photo + `<figcaption>` caption. 93 photos.
+- `#adult` — `.section.dark`, same grid, 21 photos.
+- **Lightbox**: `.lightbox` dialog at the end of `<body>`; `initGallery()` opens it when any `.product-card` is clicked, closes on ×, backdrop click or Escape. Cards get `cursor:zoom-in`; images are 3:4 `object-fit:contain` so cut-out product shots keep their background.
+- Product captions are **English only** (not i18n keys) — they are photo labels, e.g. "Two-Piece Set".
 
-## 6. Specialised-in tag
+Add a product photo:
 
 ```html
-<span class="hero-specialties">
-  <span class="spec-label">Specialised in</span>
-  <span class="spec-cat">Kids' & adult clothing</span>
-  <span class="spec-sep">·</span>
-  <span class="spec-cat">Activewear</span>
-  <span class="spec-sep">·</span>
-  <span class="spec-cat">Knitwear</span>
-  <span class="spec-sep">·</span>
-  <span class="spec-cat">Denim</span>
-</span>
+<figure class="product-card">
+  <img src="images/products/children/kids-example-01.jpg" alt="Caption in words">
+  <figcaption>Two-Piece Set</figcaption>
+</figure>
 ```
 
-- Max-width: 580px (aligns with subtitle text edges).
-- Left orange accent bar (`::before`): 6×38px, position absolute.
-- "Specialised in" gets a right border separator; categories are orange and bold.
+### 5.3 About (`about.html`)
+
+1. `.page-hero`.
+2. `#intro` — prose block, `.about-stats` with four claims (30+ years, 100,000+ m², 500+ workers, 100+ sewing & knitting machines), and `.about-video` embedding `images/第三版英文版.mp4`.
+3. `#features` (`.section.dark`) — 5 `.feature-card` steps: development & sampling → order budget & planning → order follow-up → independent QC & packing → shipping & export support. 4-column grid; one wide card spans 2.
+4. `#facility` — 4 `.thumb-card` figures with captions (factory base, machinery, QC, packing).
+
+> The video file is git-ignored (`images/*.mp4`). In a fresh clone the player is empty — drop the file in or host it externally before launch.
+
+### 5.4 Contact (`contact.html`)
+
+1. `.page-hero` with h1 "Let's start your project." + lead.
+2. `#location` — intro prose, `.contact-info` with three items (Location / Contact No / Email Address), then `.map-wrap` with a Google Maps embed (`q=童服城E座`, `z=17`).
+3. `#message` (`.section.dark`) — `form.inquiry-form` with four fields:
+
+| Field | Attribute notes |
+|---|---|
+| Name | `required`, `autocomplete="name"` |
+| Email | `type="email"`, `required` |
+| Phone No / WhatsApp | optional, `autocomplete="tel"` |
+| Message | `required` textarea |
+
+Plus a submit button (`contact.form.submit`) and the note "Demo form — does not submit. Wire to backend endpoint before launch." The form is `novalidate` and has no JS handler.
 
 ---
 
-## 7. Utility strip (top of every page)
+## 6. Global chrome
 
-- Background: black `#0b1210`.
-- Height: 38px.
-- Left text: `Since 2000 · Foshan, Guangdong, China · Global OEM / ODM` (orange).
-- Right text: `hello@tomoliapparel.com` as clickable mailto link (orange, hover `#ffb38a`).
-- Border-bottom: `1px solid rgba(255,90,31,.25)` (subtle orange tint).
+### Utility strip (`.utility`)
 
-**Email rule**: every occurrence of `hello@tomoliapparel.com` in HTML MUST be `hello@tomoliapparel.com`. Run `grep -onE "service@[A-Za-z.]+" *.html` to verify.
+- 32px tall, background `--ink`, orange 11px uppercase text.
+- Left: "Guangdong, China · Global OEM / ODM" (`utility.text`).
+- Right: phone `tel:+8675786222188` (display `+86 75786222188`) and `mailto:hello@tomoliapparel.com`, each with an inline SVG icon.
+
+### Header (`.site-header`)
+
+- Sticky, translucent white (`rgba(255,255,255,.92)` + blur), 1px bottom border.
+- Logo is an **image**: `images/logo/tomoli-logo.png` (alt "TOMOLI"). The text-logo rules (`.logo`) are legacy.
+- `.nav` is 82px tall (64px below 680px).
+- Centre: 4 links only — Home / Products / About / Contact. Inner pages hard-code `class="active"` on their own link; the home link has no `active`.
+- Right: language `<select id="lang-select">` (7 options), `.btn-wa-outline` "WhatsApp", `.btn-start` "Start a Project" → `contact.html`. **The Contact page omits the Start a Project button** (no markup, not CSS).
+- Mobile (≤680px): `.menu-toggle` hamburger with `aria-controls="nav-links"`, toggles `.nav-links.open` + `body.menu-open` (scroll lock), and swaps its own label between `menu_open` / `menu_close` via JS.
+
+### Footer (`.footer`)
+
+- Cream `#f3eee5`, ink text, 75px top / 25px bottom.
+- 4-column grid: brand column (logo + 3 tagline paragraphs), Navigate (4 links), Categories (Children / Adult → `products.html#children` / `#adult`), Contact (email + Foshan location).
+- Bottom row: copyright + "Privacy · Terms · Placeholder contact details".
+
+Also present: `.skip-link` ("Skip to content") — the only `href="#main"` target.
 
 ---
 
-## 8. WhatsApp integration
-
-### Config (`script.js`) — LIVE
+## 7. WhatsApp
 
 ```js
 const SITE_CONFIG = {
-  whatsappNumber: '16047679938',     // 604 = Vancouver BC, Canada
+  whatsappNumber: '16047679938',     // international format, digits only
   whatsappMessage: "Hello\nCan we help you?"
 };
 ```
 
-- `whatsappNumber`: international format, NO `+`, spaces, or punctuation.
-- `whatsappMessage`: plain text, use `\n` for line breaks.
-
-### Wiring
-
-- `data-whatsapp` attribute on any element triggers wiring via `initWhatsApp()`.
-- If `whatsappNumber` is set, `href` becomes `https://wa.me/<number>?text=<encodeURIComponent(message)>`.
-- If not set, falls back to `contact.html`.
-
-**Critical**: use `encodeURIComponent()` (NOT `URLSearchParams.set()`) — the latter encodes spaces as `+` but may mishandle newlines on some platforms. `encodeURIComponent` reliably produces `%0A` for `\n`.
-
-### Floating button (on every page)
-
-- 58×58px circle, `#25D366`, bottom-right (24px / 18px on mobile).
-- Inline SVG WhatsApp logo (30×30 / 26×26 on mobile).
-- `z-index: 99`, `position: fixed`.
-- Hover: scale 1.08, deeper shadow.
-- Appears on ALL 4 pages, inserted right before `</body>`.
-- Markup is identical across pages; only the `data-whatsapp` attr matters.
-
-### Where WhatsApp buttons live
-
-- Floating button (all 4 pages)
-- Header `.btn-wa-outline` (every page header)
-- Inline `.btn-outline` "Chat on WhatsApp" appears on `products.html` (Section: "Next step")
+- `initWhatsApp()` rewires **every** `[data-whatsapp]` element on DOM ready. Today: the floating button, the header outline button and the CTA-band button (4 pages in total).
+- URL is `https://wa.me/<number>` plus `?text=encodeURIComponent(message)`. **Never** use `URLSearchParams` here — it may encode spaces as `+` and mishandle newlines. `encodeURIComponent` yields `%0A` for `\n`.
+- If `whatsappNumber` is empty the links fall back to `contact.html`.
+- Floating button: fixed, 58×58 (52×52 below 680px), bottom/right 24px (18px mobile), `z-index:99`, WhatsApp green, inline SVG. Markup is duplicated on all 4 pages.
 
 ---
 
-## 9. Header / nav
+## 8. Closing CTA band (`#start`, home only)
 
-- Light cream background (matches `--paper`).
-- Logo on left, nav center-ish, buttons on right.
-- Nav links: **4 items only** — Home · Products · About · Contact (in that order).
-- Right buttons: `WhatsApp` (outline) + `Start a Project` (orange fill). The Start a Project button is hidden on the Contact page (user is already there).
-- Mobile: hamburger menu (`.menu-toggle`), full-screen nav drawer.
-
----
-
-## 9b. Closing CTA band (index.html)
-
-- Section ID: `#start`, class `.section.cta-band` — a light warm band (`--paper` → `--blush` gradient) that sits between the dark "What we offer" section and the dark footer.
-- Layout (`.cta-inner`): 2-column grid — copy left (eyebrow + display title + lead), action buttons right, bottom-aligned (`align-items:end`).
-- Copy: `cta.eyebrow` / `cta.title` / `cta.lead` (7 languages in `I18N`). Button labels reuse the existing `header.start_project` and `header.whatsapp` keys.
-- Buttons:
-  - `Start a Project` → `contact.html`, `.btn.btn-primary` (orange fill).
-  - `WhatsApp` → `.btn.btn-outline` + `data-whatsapp`, wired by `initWhatsApp()` in `script.js` (falls back to `#` if no number).
-- Mobile: stacks to one column at 980px; buttons go full-width at 680px.
-- History: this replaced the old social newsroom — LinkedIn/Instagram iframe cards, `.social-*` CSS and all `social.*` i18n keys were removed. Git history still has them if needed.
-
----
-
-## 9c. Internationalisation (i18n) — 7 languages
-
-The site is multilingual even though CLAUDE.md previously said "English-only". Every user-facing string lives in **two places** that must stay in sync:
-
-1. **Inline default in HTML** — the text between `<tag ... data-i18n="key">...</tag>`. This is what visitors see before JS runs and what search engines index. **Always English** in source.
-2. **Translation entries in `script.js`** — inside the `const I18N = { ... }` object, one block per language (en / id / th / ru / ar / zh-TW / tl). Each block maps the same `data-i18n` key to a translated string.
-
-### How it works at runtime
-
-- `script.js` reads the saved language from `localStorage.lang` (default `en`), then on `DOMContentLoaded` replaces every `[data-i18n]` element's text with `I18N[currentLang()][key]`.
-- `<select id="lang-select">` in the header lets the visitor switch — change writes back to `localStorage` and re-applies.
-- Arabic (`ar`) toggles `<html dir="rtl">` so layout flips.
-- `data-i18n-placeholder` is also supported for `<input>` / `<textarea>` placeholders.
-- The script.js block at lines 21–33 has the full header comment — read it before editing the system.
-
-### Supported languages
-
-| Code | Language | Notes |
-|---|---|---|
-| `en` | English | Default. Source for all HTML inline text. |
-| `id` | Indonesian | |
-| `th` | Thai | |
-| `ru` | Russian | |
-| `ar` | Arabic | RTL. Verify `<html dir>` toggle still works after any structural change. |
-| `zh-TW` | Traditional Chinese | |
-| `tl` | Filipino / Tagalog | |
-
-The `<option>` list in `index.html` (`#lang-select`) MUST list all 7 in the same order as the table.
-
-### **Mandatory rule** — when changing any user-facing string
-
-Any time you change wording that visitors see, you **MUST** update both:
-
-1. The inline English default in the relevant `.html` file (the text inside the `data-i18n` tag).
-2. **All 7 entries** for that key inside `I18N` in `script.js` — `en`, `id`, `th`, `ru`, `ar`, `zh-TW`, `tl`. Even if the change is a single sentence, every language block needs the matching translation appended or rewritten.
-
-Translating only English (or only a subset of languages) means non-English visitors see a stale English fallback while their selector says e.g. "中文" — a worse UX than no translation at all.
-
-> Existing translations are machine-grade. Before launch, have a native speaker review each language block in `I18N`.
-
-### Adding a new key
-
-1. Add `data-i18n="section.key"` to the HTML element with the English inline text.
-2. Add `'section.key': 'English text'` to the `en` block.
-3. Add the translated value to **all 6 other language blocks**.
-4. Bump cache version (§10), commit, push.
-
-### Adding an 8th language
-
-1. In `script.js`, append a new block to `I18N`: `'<code>': { ... }` with every key currently defined in `en` translated.
-2. In **all 4** HTML files, add `<option value="<code>">Name</option>` to `#lang-select` in the same order as the table above (append at end).
-3. If the new language is RTL, add it to the `dir` toggle logic in `script.js`.
-4. Bump cache version, commit, push.
-
----
-
-## 10. Cache-busting strategy
-
-Every HTML file references assets with a query string version:
+- `.section.cta-band` — light gradient `--paper` → `--blush`, between the dark "What we offer" section and the dark footer. It replaced the old social-newsroom block.
+- `.cta-inner`: 2-column grid, copy left / buttons right, `align-items:end`.
+- Copy keys: `cta.eyebrow`, `cta.title`, `cta.lead`. Buttons reuse `header.start_project` and `header.whatsapp`.
 
 ```html
-<link rel="stylesheet" href="styles.css?v=24">
-<script defer src="script.js?v=24"></script>
+<section class="section cta-band" id="start"><div class="container cta-inner reveal">
+  <div>
+    <p class="eyebrow" data-i18n="cta.eyebrow">Ready to start?</p>
+    <h2 class="display section-title" data-i18n="cta.title">Send us your tech pack.</h2>
+    <p class="lead" data-i18n="cta.lead">Tell us what you make — we will come back with a quote and a realistic timeline.</p>
+  </div>
+  <div class="cta-actions">
+    <a class="btn btn-primary" href="contact.html" data-i18n="header.start_project">Start a Project</a>
+    <a class="btn btn-outline" href="#" data-whatsapp data-i18n="header.whatsapp">WhatsApp</a>
+  </div>
+</div></section>
 ```
 
-- Bump the `?v=N` number whenever `styles.css` or `script.js` content actually changes.
-- Same number across all 4 HTML files (keeps them in sync).
-- Bump via `sed -i 's/?v=N/?v=N+1/g' *.html` then commit.
-
-If you change only HTML content (no CSS/JS), bumping is optional but harmless.
+- 980px: single column, buttons left; 680px: buttons full width.
 
 ---
 
-## 11. Git workflow
+## 9. Internationalisation (i18n)
 
-### Branch
+### Contract
 
-`master` is the only branch. Single linear history.
+Every user-facing string exists in two places that must stay in sync:
 
-### Commit cadence
+1. **Inline English default** — the text inside `<tag data-i18n="key">…</tag>`. This is what crawlers and pre-JS visitors see.
+2. **Translations** — `const I18N` in `script.js`, seven blocks: `en, id, th, ru, ar, zh-TW, tl`. **85 keys per block** (595 entries today). Blocks must stay key-identical; a missing key silently falls back to whatever the HTML says.
 
-After each meaningful change, automatically:
+### Runtime
+
+- `applyLanguage(lang)` sets `<html lang>` and `<html dir="rtl">` for Arabic, updates `document.title` from `meta.title`, then replaces `[data-i18n]` via `innerHTML` (so translations may contain `<br>`), `[data-i18n-placeholder]`, and `[data-i18n-aria]`.
+- Choice persists in `localStorage.lang`; unknown values fall back to `en`.
+- `initLanguage()` runs first on DOMContentLoaded (the menu button label depends on it), then nav, reveals, gallery, forms, WhatsApp.
+- `<select id="lang-select">` in all 4 headers lists the 7 languages in the order `en, id, th, ru, ar, zh-TW, tl`.
+- **Not translated**: product captions, image `alt` text, map iframe title, and the `<title>` of inner pages at first paint (JS updates it).
+
+### Key namespaces
+
+`meta.*`, `skip.link`, `utility.text`, `nav.*`, `header.*`, `menu_open/menu_close`, `home.*`, `why.*`, `offer.*`, `cta.*`, `products.*`, `about.*`, `contact.*`, `footer.*`.
+
+### Add or change a key
+
+1. Add `data-i18n="section.key"` to the HTML and write the English text inline.
+2. Add `'section.key': 'English text'` to the `en` block.
+3. Add the translated value to **all six** other blocks.
+4. Bump the cache version (§10), commit, push.
+
+> Existing translations are machine-grade. A native speaker should review all seven blocks before launch.
+
+### Add an eighth language
+
+1. Append a full block to `I18N` with every key translated.
+2. Add `<option value="<code>">Name</option>` to `#lang-select` in **all 4** HTML files, in the same position as the language table order.
+3. If RTL, add the code to `RTL_LANGS` (`['ar']` today).
+4. Bump the cache version, commit, push.
+
+---
+
+## 10. Cache busting
+
+All four pages reference `styles.css?v=82` and `script.js?v=82` (2 refs per page). When CSS or JS actually changes, bump the number in **all four** files to the same value:
+
 ```bash
-git add .
-git commit -m "<imperative summary>"
-git push origin master
+sed -i 's/?v=82/?v=83/g' index.html products.html about.html contact.html
 ```
 
-### Common operations
-
-| Need | Command |
-|---|---|
-| View history | `git log --oneline` |
-| See one commit's diff | `git show <hash>` |
-| Undo last commit, keep changes | `git reset --soft HEAD~1` |
-| Undo last commit, drop changes | `git reset --hard HEAD~1` ⚠️ |
-| Undo a pushed commit (safe) | `git revert <hash>` |
-| Restore one file from old commit | `git checkout <hash> -- <file>` |
-| Travel to old state (read-only) | `git checkout <hash>` then `git checkout master` to return |
-
-### Restoring previous state in a new session
-
-Read the recent log with `git log --oneline`, identify the desired hash, then either `git checkout <hash> -- <files>` (surgical) or `git revert <hash>` (creates a new commit undoing it).
+HTML-only edits do not need a bump (the HTML itself is not versioned), but bumping is harmless.
 
 ---
 
-## 12. Mobile / responsive
+## 11. Git
 
-- Breakpoints: 980px (tablet) and 680px (phone).
-- Hero switches to single column, image below text.
-- Buttons become full-width on mobile.
-- WhatsApp float shrinks to 52×52 with 18px offset.
-- Header collapses to hamburger menu at 680px.
-
----
-
-## 13. Pre-launch checklist (mirrors `README.md`)
-
-These items are still placeholders — DO NOT mark site as production-ready until verified:
-
-- [ ] Replace `SITE_CONFIG.whatsappNumber` already done (`16047679938`).
-- [ ] `hello@tomoliapparel.com` confirmed as contact email (done).
-- [ ] Connect Send Message form (`SITE_CONFIG.formEndpoint` + `initForms()`). Current fields: Name / Email / Phone or WhatsApp / Message.
-- [ ] Replace all Unsplash placeholder images with licensed company photography (products page has 20 photo slots; about page has 9 — 5 feature + 4 thumbnail).
-- [ ] Add real logo, favicon, OG image, canonical URL, address, hours, social links.
-- [ ] Verify map embed coordinates / replace with proper Google Maps embed.
-- [ ] Verify or remove capacity claims (30+ years, 100,000+ m², 500+ workers, 100+ machines).
-- [ ] Add privacy + terms pages.
-- [ ] Add server-side form security (spam protection, consent logging).
-- [ ] Run accessibility, link, mobile, performance audits.
+- Single branch `master`; remote is `https://github.com/Gg-002/Tomoli`.
+- Commit style in history: `area: imperative summary` (e.g. `home: replace social newsroom with closing CTA band (#start)`).
+- Local commits in this environment use author `Claude <claude@local>` — set locally with `git config user.name/user.email` if missing.
+- After a meaningful change: `git add -A && git commit -m "…" && git push origin master`. If push fails with `could not read Username`, the sandbox has no credentials — the commit stays local until pushed from a machine that has them.
 
 ---
 
-## 14. Common tasks
+## 12. Responsive
 
-### Change the closing CTA copy (index.html)
+Breakpoints: **980px** (tablet) and **680px** (phone); plus `prefers-reduced-motion`.
 
-1. Edit the inline English text inside the `data-i18n="cta.*"` tags in `index.html` (or the button labels via `header.start_project` / `header.whatsapp`).
-2. Update the matching `cta.eyebrow` / `cta.title` / `cta.lead` entries in **all 7** language blocks in `script.js`.
-3. Bump cache version, commit + push.
+| Component | ≥981 | ≤980 | ≤680 |
+|---|---|---|---|
+| `.page-hero` | 2 columns, min 540px | same | 1 column, image 2:1 |
+| `.product-grid` | 5 columns | 3 | 2 |
+| `.feature-grid` | 4 columns | 2 (wide card spans 2) | 1 |
+| `.thumb-grid` | 4 columns | 2 | 1 |
+| `.about-stats` / `.contact-info` | 4 columns | 2 | 1 |
+| `.nav` height | 82px | 82px | 64px |
+| `.whatsapp-float` | 58px / 24px offset | — | 52px / 18px |
+| `.cta-inner` | 2 columns | 1 column | buttons full width |
 
-### Add a product photo to Products page
-1. Drop image into `factory photo/products/` (or wherever you keep assets).
-2. Open `products.html`. Each category has 10 `<figure class="product-card">` slots.
-3. Replace the `<img src>` and `<figcaption>` caption text.
-4. Bump cache version, commit, push.
+The header collapses into the hamburger drawer below 680px, and the hero image moves under the copy.
 
-### Add a new page
-1. Copy `products.html` (or another existing page) as a template — already has the 4-link nav.
-2. Update `<title>`, `<meta>`, and body sections.
-3. Add a new nav entry to **all 4** existing HTML files (keep the order Home / Products / About / Contact, append after Contact if needed).
-4. Bump `?v=N` in the new page's CSS/JS links (match the global version).
-5. Commit + push.
+---
 
-### Add a new section to a page
-1. Add markup inside `<main>` — use existing `.section` / `.section.dark` classes.
-2. Use `.reveal` class on the section for fade-in-on-scroll (handled by `initReveals`).
-3. New styles go in the appropriate block of `styles.css` (append, don't refactor).
-4. Bump cache version.
-5. Commit + push.
+## 13. Media and assets
 
-### Replace Unsplash image with real asset
-1. Drop file into `factory photo/` or new folder.
-2. Update `<img src="...">` in the relevant HTML.
-3. Update alt text to match.
-4. Commit + push.
+- Almost all imagery is local under `images/` (logo, home, products/children, products/adult, about, contact). **Exception:** about feature 05 ("shipping & export") still points at an `images.unsplash.com` URL. Formats are mixed `.jpg/.jpeg/.png`; keep the filename when replacing a file so the HTML need not change.
+- Product photos are cut-outs on a plain background — the cards render them with `object-fit:contain` on `--paper`.
+- `.gitignore` excludes `images/*.mp4`, `images/*.mov`, `*.psd`, `*.ai`, `*.zip` (large binaries). The About video is therefore not in the repo.
+- `scripts/` holds three one-off Python helpers (`copy_products.py`, `update_home.py`, `update_products.py`) written against Windows paths. They are historical, not part of the build — do not wire them into anything.
 
-### Change WhatsApp number or message
+---
+
+## 14. Pre-launch checklist
+
+- [ ] **Contact form**: add an endpoint + submit handler (+ spam protection, consent, success/error states). Today it submits nowhere.
+- [ ] **Factory video**: host `images/第三版英文版.mp4` somewhere or remove `.about-video`.
+- [ ] **Head metadata**: favicon, canonical URL, `og:image`, and `og:` tags on the three inner pages (only home has them).
+- [ ] **Map**: confirm the embed points at the real address (`q=童服城E座`) or replace with a proper embed.
+- [ ] **Claims**: verify 30+ years, 100,000+ m², 500+ workers, 100+ machines with the client before launch.
+- [ ] **Last remote image**: replace the Unsplash hotlink on about feature 05 with a local photo.
+- [ ] **Legal**: privacy + terms pages.
+- [ ] **Translations**: native-speaker review of all 7 blocks.
+- [ ] **Audits**: accessibility, link check, mobile, performance (products page loads 114 photos).
+
+---
+
+## 15. Common tasks
+
+### Add a product photo
+1. Drop the file into `images/products/children/` or `images/products/adult/`.
+2. Add a `<figure class="product-card">` block inside the matching `.product-grid` (snippet in §5.2).
+3. Write the caption in English; the lightbox wiring is automatic.
+4. Commit.
+
+### Change visible copy
+1. Edit the inline English text inside its `data-i18n` element.
+2. Update the same key in **all 7** blocks of `script.js`.
+3. Bump `?v=` (§10), commit, push.
+
+### Change the WhatsApp number or message
 1. Edit `SITE_CONFIG` in `script.js`.
-2. Bump cache version.
-3. Commit + push.
+2. Bump `?v=`, commit, push.
 
-### Change a user-facing string (text visitors see)
-1. Update the inline English default in the relevant `.html` file (the text inside the `data-i18n="key"` tag).
-2. Update **all 7 entries** for that key in `I18N` inside `script.js` — `en`, `id`, `th`, `ru`, `ar`, `zh-TW`, `tl`. See §9c for the full i18n contract.
-3. Bump cache version, commit, push.
+### Add a section to a page
+1. Put it inside `<main>`; reuse `.section` / `.section.dark` and add `.reveal` for the fade.
+2. Append new CSS at the end of `styles.css` (see §17).
+3. Translate every new string in 7 blocks, bump `?v=`, commit.
 
-> Skipping the non-English entries will leave non-English visitors seeing stale English copy while their selector claims another language — worse than not translating at all.
+### Rotate the closing CTA copy
+Edit `cta.eyebrow` / `cta.title` / `cta.lead` in the HTML and in all 7 blocks; the button labels come from `header.start_project` / `header.whatsapp`.
+
+### Verify locally
+```bash
+python3 -m http.server 8080
+node --check script.js
+curl -s http://127.0.0.1:8080/ | grep -c 'cta-band'
+```
 
 ---
 
-## 15. Reference images
+## 16. Known debt and inconsistencies
 
-- `reference/` folder holds design reference images uploaded by the project owner.
-- Not source assets — only used as inspiration. Keep out of deployable bundles if possible.
+These are real mismatches between the code and the intended state — fix when touching the area:
+
+1. **`script.js` header comment** (around line 22) still lists only 5 languages (en, id, th, ru, ar). `SUPPORTED_LANGS` correctly has 7.
+2. **`initForms()`** tries to prefill `form.elements.category` from `?category=`, but no form has a category field — dead code.
+3. **`initGallery()`** supports `.filter-btn` / `[data-category]` filtering, but no page ships those elements — only the lightbox part is live.
+4. **Unused CSS**: `.hero-*` (an older hero layout, no page uses it), `.form-status`, `.consent`, `.field-error`, `.news-*` / `.gallery-*` / `.process` / `.customer-*` leftovers. Safe to delete in a dedicated cleanup, not opportunistically.
+5. **`meta.desc.*` translations exist but are never applied** — `applyLanguage()` only updates `document.title`.
+6. **`README.md` is stale**: it mentions `gallery.html` / `factories.html` (which do not exist), port 8000, and calls the site English-only.
+7. **`.reveal` animation is neutralised** by a later `.reveal{opacity:1;transform:none}` rule — content always shows; the class is cosmetic only.
+8. **One remote image** survives in `about.html` (feature 05, `images.unsplash.com`); every other photo is local.
 
 ---
 
-## 16. House rules for working in this repo
+## 17. House rules
 
-- **Always commit + push after meaningful changes** — do not leave uncommitted work.
-- **Bump cache version on real CSS/JS changes**, keep it identical across all 4 HTML files.
-- **Match existing code style**: vanilla, no frameworks, no preprocessors, no build step.
-- **Preserve the existing CSS layering pattern**: original rules stay; new rules append (override via specificity when needed).
-- **Never hardcode a real customer, capacity number, or certificate** — the site currently claims nothing it can't back up.
-- **Use `--orange` not `#ff5a1f` in new CSS** — variables exist for a reason.
-- **Mobile-first checks**: read the 680px breakpoint block after any hero/header change.
+- **Commit + push after meaningful changes**; never leave uncommitted work.
+- **Bump the `?v=` number** in all 4 HTML files whenever `styles.css` or `script.js` changes.
+- **Vanilla only**: no frameworks, no preprocessors, no build step, no new dependencies.
+- **CSS**: append new rules at the end; do not refactor or reorder existing rules (the file relies on later rules overriding earlier ones). Use tokens (`--orange`, `--ink`, …) instead of raw hex.
+- **i18n**: any new user-facing string needs all 7 language entries in the same commit.
+- **Content**: never invent customers, capacity numbers, certificates or addresses. The current numbers are unverified claims (§14).
+- **Mobile**: after touching the header, hero or any grid, read the 680px block and the 980px block.
+- **Language of the repo**: English for code/comments/commits; the owner writes Chinese — answer in the user's language.
