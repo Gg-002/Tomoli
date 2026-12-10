@@ -287,3 +287,16 @@ html[lang="zh-TW"] body{font-family:'Noto Sans TC','PingFang TC','Microsoft Jhen
 
 /* Contact form status (merged from origin: form backend) */
 .form-status.error{background:#fbe3dc;color:#b52d00}
+
+/* Contact map facade — the Google iframe is only created after a click,
+   so blocked regions still see the address and can open Amap instead. */
+.map-card{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;text-align:center;background:linear-gradient(160deg,#fff 0%,var(--paper) 100%)}
+.map-card .map-pin{width:56px;height:56px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.map-card .map-pin svg{width:26px;height:26px}
+.map-card-title{margin:0;max-width:300px;font:700 17px/1.35 var(--body);color:var(--ink)}
+.map-card .map-load{cursor:pointer}
+.map-links{margin:0;display:flex;align-items:center;gap:10px;font:600 13px/1 var(--body);color:var(--muted)}
+.map-links a{color:var(--orange);text-decoration:none;border-bottom:1px solid transparent;transition:.2s}
+.map-links a:hover{border-color:currentColor}
+@media(max-width:980px){.map-wrap{max-width:100%}}
+@media(max-width:680px){.map-wrap{aspect-ratio:4/3}}

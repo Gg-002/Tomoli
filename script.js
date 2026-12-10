@@ -153,6 +153,9 @@ const I18N = {
     'contact.form.message_required': 'Please enter a message.',
     'contact.form.message_too_long': 'Message is too long.',
     'contact.form.note': 'We usually reply within one business day.',
+    'map.load': 'Load map',
+    'map.google': 'Google Maps',
+    'map.amap': 'Amap',
     /* footer */
     'footer.tagline.p1': 'TOMOLI is a leading children\'s apparel manufacturer with a 100,000+ m² production base and 500+ skilled workers.',
     'footer.tagline.p2': 'We specialize in children\'s wear, knitwear, sportswear, denim, and other custom garments, offering diverse fabrics, prints, and finishes that combine style, comfort, and durability.',
@@ -275,6 +278,9 @@ const I18N = {
     'contact.form.message_required': 'Silakan masukkan pesan.',
     'contact.form.message_too_long': 'Pesan terlalu panjang.',
     'contact.form.note': 'Kami biasanya membalas dalam satu hari kerja.',
+    'map.load': 'Muat peta',
+    'map.google': 'Google Maps',
+    'map.amap': 'Amap',
     'footer.tagline.p1': 'TOMOLI adalah produsen pakaian anak terkemuka dengan basis produksi 100.000+ m² dan 500+ pekerja terampil.',
     'footer.tagline.p2': 'Kami mengkhususkan diri dalam pakaian anak, pakaian rajut, pakaian olahraga, denim, dan garmen kustom lainnya, menawarkan beragam kain, cetakan, dan finishing yang memadukan gaya, kenyamanan, dan daya tahan.',
     'footer.tagline.p3': 'Kami telah bekerja dengan 100+ klien di 20+ negara — dari retailer besar hingga merek butik — dan kami siap melakukan hal yang sama untuk Anda.',
@@ -393,6 +399,9 @@ const I18N = {
     'contact.form.message_required': 'กรุณากรอกข้อความ',
     'contact.form.message_too_long': 'ข้อความยาวเกินไป',
     'contact.form.note': 'โดยปกติเราจะตอบกลับภายในหนึ่งวันทำการ',
+    'map.load': 'โหลดแผนที่',
+    'map.google': 'Google Maps',
+    'map.amap': 'Amap',
     'footer.tagline.p1': 'TOMOLI เป็นผู้ผลิตเสื้อผ้าเด็กชั้นนำด้วยฐานการผลิต 100,000+ ตร.ม. และคนงานมากกว่า 500 คน',
     'footer.tagline.p2': 'เราเชี่ยวชาญด้านเสื้อผ้าเด็ก เสื้อผ้าถัก ชุดกีฬา เดนิม และเสื้อผ้าที่กำหนดเองอื่นๆ',
     'footer.tagline.p3': 'เราทำงานกับลูกค้ามากกว่า 100 รายในกว่า 20 ประเทศ — ตั้งแต่ร้านค้าปลีกขนาดใหญ่ไปจนถึงแบรนด์บูติก — และเราพร้อมทำเช่นเดียวกันให้คุณ',
@@ -511,6 +520,9 @@ const I18N = {
     'contact.form.message_required': 'Пожалуйста, введите сообщение.',
     'contact.form.message_too_long': 'Сообщение слишком длинное.',
     'contact.form.note': 'Обычно мы отвечаем в течение одного рабочего дня.',
+    'map.load': 'Показать карту',
+    'map.google': 'Google Maps',
+    'map.amap': 'Amap',
     'footer.tagline.p1': 'TOMOLI — ведущий производитель детской одежды с производственной базой 100 000+ м² и более 500 квалифицированными рабочими.',
     'footer.tagline.p2': 'Мы специализируемся на детской одежде, трикотаже, спортивной одежде, дениме и другой одежде на заказ, предлагая разнообразные ткани, принты и отделки.',
     'footer.tagline.p3': 'Мы работали с более чем 100 клиентами в более чем 20 странах — от крупных ритейлеров до бутиковых брендов — и готовы сделать то же для вас.',
@@ -629,6 +641,9 @@ const I18N = {
     'contact.form.message_required': 'يرجى إدخال رسالة.',
     'contact.form.message_too_long': 'الرسالة طويلة جدًا.',
     'contact.form.note': 'نرد عادةً خلال يوم عمل واحد.',
+    'map.load': 'تحميل الخريطة',
+    'map.google': 'Google Maps',
+    'map.amap': 'Amap',
     'footer.tagline.p1': 'TOMOLI هي شركة رائدة في تصنيع ملابس الأطفال بقاعدة إنتاج تزيد عن 100,000+ م² وأكثر من 500 عامل ماهر.',
     'footer.tagline.p2': 'نتخصص في ملابس الأطفال والتريكو والملابس الرياضية والدينم والملابس المخصصة الأخرى، نقدم أقمشة ومطبوعات وتشطيبات متنوعة تمزج بين الأناقة والراحة والمتانة.',
     'footer.tagline.p3': 'عملنا مع أكثر من 100 عميل في أكثر من 20 دولة — من تجار التجزئة الكبار إلى العلامات التجارية المتخصصة — ونحن مستعدون لفعل الشيء نفسه من أجلك.',
@@ -746,6 +761,9 @@ const I18N = {
     'contact.form.message_required': '請輸入訊息。',
     'contact.form.message_too_long': '訊息太長。',
     'contact.form.note': '我們通常會在一個工作天內回覆。',
+    'map.load': '載入地圖',
+    'map.google': 'Google 地圖',
+    'map.amap': '高德地圖',
     'footer.tagline.p1': 'TOMOLI 是領先的童裝製造商,擁有 100,000+ 平方米生產基地與 500+ 名熟練技工。',
     'footer.tagline.p2': '我們專注於童裝、針織服、運動服、丹寧與其他訂製服裝,提供多樣的布料、印花與後整理,兼具風格、舒適與耐用。',
     'footer.tagline.p3': '我們已服務橫跨 20+ 個國家的 100+ 客戶 — 從大型量販到精品品牌,我們也能為您做到同樣的規模。',
@@ -863,6 +881,9 @@ const I18N = {
     'contact.form.message_required': 'Mangyaring maglagay ng mensahe.',
     'contact.form.message_too_long': 'Masyadong mahaba ang mensahe.',
     'contact.form.note': 'Karaniwan kaming tumutugon sa loob ng isang araw ng trabaho.',
+    'map.load': 'I-load ang mapa',
+    'map.google': 'Google Maps',
+    'map.amap': 'Amap',
     'footer.tagline.p1': 'TOMOLI ay isang nangungunang tagagawa ng kasuotan ng mga bata na may 100,000+ m² na production base at 500+ skilled workers.',
     'footer.tagline.p2': 'Nag-specialize kami sa kasuotan ng mga bata, knitwear, sportswear, denim, at iba pang customized na kasuotan, na nag-aalok ng iba\'t ibang tela, prints, at finishing na nagsasama ng estilo, kaginhawaan, at tibay.',
     'footer.tagline.p3': 'Nagtrabaho kami sa 100+ na kliyente sa 20+ bansa — mula sa malalaking retailer hanggang sa boutique brand — at handa kaming gawin din para sa iyo.',
@@ -1058,6 +1079,22 @@ function initForms() {
   });
 }
 
+function initMapFacade() {
+  qsa('.map-card').forEach(card => {
+    const button = qs('.map-load', card);
+    if (!button) return;
+    button.addEventListener('click', () => {
+      const src = card.dataset.mapSrc;
+      if (!src) return;
+      const frame = document.createElement('iframe');
+      frame.src = src;
+      frame.loading = 'lazy';
+      frame.title = "Foshan Children's Clothing City location map";
+      frame.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+      card.replaceWith(frame);
+    });
+  });
+}
 function initWhatsApp() {
   const { whatsappNumber: number, whatsappMessage: message } = SITE_CONFIG;
   qsa('[data-whatsapp]').forEach(el => {
@@ -1073,6 +1110,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initNavigation();
   initReveals();
   initGallery();
+  initMapFacade();
   initForms();
   initWhatsApp();
 });

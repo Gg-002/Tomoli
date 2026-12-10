@@ -2,7 +2,7 @@
 
 > Static B2B lead-generation website for a Foshan (China) garment manufacturer. 4 pages, vanilla HTML/CSS/JS, **7 languages**, no build step. This file replaces the earlier Codex-style AGENTS.md.
 
-Last verified against the code: **2026-12-07** (assets at `?v=84`).
+Last verified against the code: **2026-12-07** (assets at `?v=85`).
 
 ---
 
@@ -54,7 +54,7 @@ about.html          intro + stats + factory video, 5 core features, facility thu
 contact.html        location info + map, inquiry form (posts to the backend)
 
 styles.css          every style; design tokens in :root
-script.js           SITE_CONFIG, I18N (7 × 88 keys), nav, reveals, lightbox, form submit, WhatsApp
+script.js           SITE_CONFIG, I18N (7 × 91 keys), nav, reveals, lightbox, map facade, form submit, WhatsApp
 
 images/
   logo/tomoli-logo.png
@@ -174,7 +174,7 @@ Add a product photo:
 ### 5.4 Contact (`contact.html`)
 
 1. `.page-hero` with h1 "Let's start your project." + lead.
-2. `#location` — intro prose, `.contact-info` with three items (Location / Contact No / Email Address), then `.map-wrap` with a Google Maps embed (`q=童服城E座`, `z=17`).
+2. `#location` — intro prose, `.contact-info` with three items (Location / Contact No / Email Address), then `.map-wrap` — a click-to-load facade (`.map-card`) with the address, a `map.load` button and `Google Maps` / `Amap` links. `initMapFacade()` swaps in the Google iframe only after the click, so visitors in blocked regions get the address card instead of a blank square.
 3. `#message` (`.section.dark`) — `form.inquiry-form` with four fields:
 
 | Field | Attribute notes |
@@ -263,19 +263,19 @@ const SITE_CONFIG = {
 Every user-facing string exists in two places that must stay in sync:
 
 1. **Inline English default** — the text inside `<tag data-i18n="key">…</tag>`. This is what crawlers and pre-JS visitors see.
-2. **Translations** — `const I18N` in `script.js`, seven blocks: `en, id, th, ru, ar, zh-TW, tl`. **88 keys per block** (616 entries today). Blocks must stay key-identical; a missing key silently falls back to whatever the HTML says.
+2. **Translations** — `const I18N` in `script.js`, seven blocks: `en, id, th, ru, ar, zh-TW, tl`. **91 keys per block** (637 entries today). Blocks must stay key-identical; a missing key silently falls back to whatever the HTML says.
 
 ### Runtime
 
 - `applyLanguage(lang)` sets `<html lang>` and `<html dir="rtl">` for Arabic, updates `document.title` from `meta.title`, then replaces `[data-i18n]` via `innerHTML` (so translations may contain `<br>`), `[data-i18n-placeholder]`, and `[data-i18n-aria]`.
 - Choice persists in `localStorage.lang`; unknown values fall back to `en`.
-- `initLanguage()` runs first on DOMContentLoaded (the menu button label depends on it), then nav, reveals, gallery, forms, WhatsApp.
+- `initLanguage()` runs first on DOMContentLoaded (the menu button label depends on it), then nav, reveals, gallery, map facade, forms, WhatsApp.
 - `<select id="lang-select">` in all 4 headers lists the 7 languages in the order `en, id, th, ru, ar, zh-TW, tl`.
 - **Not translated**: product captions, image `alt` text, map iframe title, and the `<title>` of inner pages at first paint (JS updates it).
 
 ### Key namespaces
 
-`meta.*`, `skip.link`, `utility.text`, `nav.*`, `header.*`, `menu_open/menu_close`, `home.*`, `why.*`, `offer.*`, `cta.*`, `products.*`, `about.*`, `contact.*`, `footer.*`.
+`meta.*`, `skip.link`, `utility.text`, `nav.*`, `header.*`, `menu_open/menu_close`, `home.*`, `why.*`, `offer.*`, `cta.*`, `products.*`, `about.*`, `contact.*`, `map.*`, `footer.*`.
 
 ### Add or change a key
 
@@ -297,10 +297,10 @@ Every user-facing string exists in two places that must stay in sync:
 
 ## 10. Cache busting
 
-All four pages reference `styles.css?v=84` and `script.js?v=84` (2 refs per page). When CSS or JS actually changes, bump the number in **all four** files to the same value:
+All four pages reference `styles.css?v=85` and `script.js?v=85` (2 refs per page). When CSS or JS actually changes, bump the number in **all four** files to the same value:
 
 ```bash
-sed -i 's/?v=84/?v=85/g' index.html products.html about.html contact.html
+sed -i 's/?v=85/?v=86/g' index.html products.html about.html contact.html
 ```
 
 HTML-only edits do not need a bump (the HTML itself is not versioned), but bumping is harmless.
@@ -352,7 +352,7 @@ The header collapses into the hamburger drawer below 680px, and the hero image m
 - [ ] **Contact form**: deploy the backend and point `SITE_CONFIG.formEndpoint` at it (server + PM2 + nginx `/api` proxy per `deploy/`); add consent logging if required.
 - [ ] **Factory video**: host `images/第三版英文版.mp4` somewhere or remove `.about-video`.
 - [ ] **Head metadata**: favicon, canonical URL, `og:image`, and `og:` tags on the three inner pages (only home has them).
-- [ ] **Map**: confirm the embed points at the real address (`q=童服城E座`) or replace with a proper embed.
+- [ ] **Map**: confirm the facade, the Google query (`童服城E座`) and the Amap search (`佛山童服城`) resolve to the real address.
 - [ ] **Claims**: verify 30+ years, 100,000+ m², 500+ workers, 100+ machines with the client before launch.
 - [ ] **Legal**: privacy + terms pages.
 - [ ] **Translations**: native-speaker review of all 7 blocks.
