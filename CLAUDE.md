@@ -64,6 +64,7 @@ images/
   about/             10 files — feature photos + facility shots
   contact/           1 file — contact hero
   opt/               generated WebP the HTML points at (135 files, ~6.9 MB)
+media/              about-720.mp4 (git-ignored, uploaded separately)
 
 form-core.js        shared inquiry validator (browser + Node server)
 server/             Node/Express + SQLite backend for POST /api/inquiry
@@ -165,11 +166,11 @@ Add a product photo:
 ### 5.3 About (`about.html`)
 
 1. `.page-hero`.
-2. `#intro` — prose block, `.about-stats` with four claims (30+ years, 100,000+ m², 500+ workers, 100+ sewing & knitting machines), and `.about-video` embedding `images/第三版英文版.mp4`.
+2. `#intro` — prose block, `.about-stats` with four claims (30+ years, 100,000+ m², 500+ workers, 100+ sewing & knitting machines), and `.about-video` playing `media/about-720.mp4` (1280×720, H.264/AAC, ~26 MB, `preload="metadata"`, poster `images/opt/about/video-poster.webp`). The 1.5 GB 4K source is not in the repo.
 3. `#features` (`.section.dark`) — 5 `.feature-card` steps: development & sampling → order budget & planning → order follow-up → independent QC & packing → shipping & export support. 4-column grid; one wide card spans 2.
 4. `#facility` — 4 `.thumb-card` figures with captions (factory base, machinery, QC, packing).
 
-> The video file is git-ignored (`images/*.mp4`). In a fresh clone the player is empty — drop the file in or host it externally before launch.
+> `media/about-720.mp4` is git-ignored (the 1.5 GB 4K source is not in the repo either). Upload it once per deployment; without it the player shows only the poster.
 
 ### 5.4 Contact (`contact.html`)
 
@@ -341,8 +342,9 @@ The header collapses into the hamburger drawer below 680px, and the hero image m
 - **Two trees**: `images/` holds the source photos (PNG/JPG, ~126 MB); `images/opt/` holds the WebP files the HTML serves (135 files, ~6.9 MB). Reference `images/opt/` in markup.
 - Sizes: product photos 600px wide, page heroes 1400px, everything else 900px; WebP quality 82 (Pillow). Regenerate when a source photo changes.
 - `<img>` tags: `loading="lazy" decoding="async"` everywhere except page heroes (`loading="eager" fetchpriority="high"`).
+- Video: the 1.5 GB 4K source stays out of git. The page plays `media/about-720.mp4` (720p30, CRF 28, faststart, ~26 MB); upload it to the server once. Poster: `images/opt/about/video-poster.webp`.
 - Product photos are cut-outs on a plain background — the cards render them with `object-fit:contain` on `--paper`.
-- `.gitignore` excludes `images/*.mp4`, `images/*.mov`, `*.psd`, `*.ai`, `*.zip` (large binaries). The About video is therefore not in the repo.
+- `.gitignore` excludes `/*.mp4`, `media/`, `images/*.mp4`, `*.mov`, `*.psd`, `*.ai`, `*.zip`. The about video and the 1.5 GB source are therefore not in the repo.
 - `scripts/` holds three one-off Python helpers (`copy_products.py`, `update_home.py`, `update_products.py`) written against Windows paths. They are historical, not part of the build — do not wire them into anything.
 
 ---
@@ -350,7 +352,7 @@ The header collapses into the hamburger drawer below 680px, and the hero image m
 ## 14. Pre-launch checklist
 
 - [ ] **Contact form**: deploy the backend and point `SITE_CONFIG.formEndpoint` at it (server + PM2 + nginx `/api` proxy per `deploy/`); add consent logging if required.
-- [ ] **Factory video**: host `images/第三版英文版.mp4` somewhere or remove `.about-video`.
+- [ ] **Factory video**: upload `media/about-720.mp4` to the server (git-ignored) or remove `.about-video`.
 - [ ] **Head metadata**: favicon, canonical URL, `og:image`, and `og:` tags on the three inner pages (only home has them).
 - [ ] **Map**: confirm the facade, the Google query (`童服城E座`) and the Amap search (`佛山童服城`) resolve to the real address.
 - [ ] **Claims**: verify 30+ years, 100,000+ m², 500+ workers, 100+ machines with the client before launch.

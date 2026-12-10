@@ -119,3 +119,26 @@ Notes:
 - Verify: `curl -sI https://www.tomoliapparel.com/styles.css | grep -i content-encoding` should say `gzip`,
   and `curl -sI https://www.tomoliapparel.com/images/opt/home/hero-1.webp` should show `Cache-Control`.
 
+
+## 9. Factory video (not in git)
+
+The 1.5 GB 4K source (`第三版英文版.mp4`) is not committed. The site plays `media/about-720.mp4`:
+1280x720, H.264 + AAC, faststart, 2:34, ~26 MB. The poster is `images/opt/about/video-poster.webp`.
+
+Upload it once after deploying:
+
+```bash
+ssh ubuntu@45.76.155.127 "mkdir -p /home/ubuntu/Tomoli/media"
+scp media/about-720.mp4 ubuntu@45.76.155.127:/home/ubuntu/Tomoli/media/
+```
+
+`media/` is git-ignored, so `git pull` leaves the file alone. If you ever rsync with `--delete`,
+add `--exclude media`.
+
+Re-encode from the source if needed:
+
+```bash
+ffmpeg -i 第三版英文版.mp4 -vf "scale=-2:720,fps=30" \
+  -c:v libx264 -preset medium -crf 28 -pix_fmt yuv420p \
+  -movflags +faststart -c:a aac -b:a 96k -ac 2 media/about-720.mp4
+```

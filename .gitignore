@@ -8,3 +8,8 @@ images/*.mov
 # Contact form backend
 server/node_modules/
 server/data/*.db*
+
+# Local-only media and tooling (never commit large binaries)
+/*.mp4
+media/
+.tools/
