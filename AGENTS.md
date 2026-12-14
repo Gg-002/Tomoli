@@ -2,7 +2,7 @@
 
 > Static B2B lead-generation website for a Foshan (China) garment manufacturer. 4 pages, vanilla HTML/CSS/JS, **7 languages**, no build step. This file replaces the earlier Codex-style AGENTS.md.
 
-Last verified against the code: **2026-12-14** (assets at `?v=86`).
+Last verified against the code: **2026-12-14** (assets at `?v=87`).
 
 ---
 
@@ -175,7 +175,7 @@ Add a product photo:
 ### 5.4 Contact (`contact.html`)
 
 1. `.page-hero` with h1 "Let's start your project." + lead.
-2. `#location` — intro prose, `.contact-info` with three items (Location / Contact No / Email Address), then `.map-wrap` — a click-to-load facade (`.map-card`) with the address, a `map.load` button and `Google Maps` / `Amap` links. `initMapFacade()` swaps in the Google iframe only after the click, so visitors in blocked regions get the address card instead of a blank square.
+2. `#location` — intro prose, `.contact-info` with two items (Location / Email Address), then `.map-wrap` — a click-to-load facade (`.map-card`) with the address, a `map.load` button and `Google Maps` / `Amap` links. `initMapFacade()` swaps in the Google iframe only after the click, so visitors in blocked regions get the address card instead of a blank square.
 3. `#message` (`.section.dark`) — `form.inquiry-form` with four fields:
 
 | Field | Attribute notes |
@@ -195,7 +195,7 @@ Plus a hidden honeypot (`#website`, positioned off-screen), a `.form-status` liv
 
 - 32px tall, background `--ink`, orange 11px uppercase text.
 - Left: "Guangdong, China · Global OEM / ODM" (`utility.text`).
-- Right: `mailto:tomoliapparel@hotmail.com` with an inline SVG icon. The phone number was removed from the utility bar (it still appears in the contact page info).
+- Right: `mailto:tomoliapparel@hotmail.com` with an inline SVG icon. The phone number was removed from the whole site (top bar and contact info); only WhatsApp remains as a phone channel.
 
 ### Header (`.site-header`)
 
@@ -298,10 +298,10 @@ Every user-facing string exists in two places that must stay in sync:
 
 ## 10. Cache busting
 
-All four pages reference `styles.css?v=86` and `script.js?v=86` (2 refs per page). When CSS or JS actually changes, bump the number in **all four** files to the same value:
+All four pages reference `styles.css?v=87` and `script.js?v=87` (2 refs per page). When CSS or JS actually changes, bump the number in **all four** files to the same value:
 
 ```bash
-sed -i 's/?v=86/?v=87/g' index.html products.html about.html contact.html
+sed -i 's/?v=87/?v=88/g' index.html products.html about.html contact.html
 ```
 
 HTML-only edits do not need a bump (the HTML itself is not versioned), but bumping is harmless.
@@ -412,7 +412,8 @@ These are real mismatches between the code and the intended state — fix when t
 5. **`meta.desc.*` translations exist but are never applied** — `applyLanguage()` only updates `document.title`.
 6. **`README.md` is stale**: it mentions `gallery.html` / `factories.html` (which do not exist), port 8000, and calls the site English-only.
 7. **Removed floating WhatsApp**: the `.whatsapp-float` CSS rule and the `floating.whatsapp` i18n key are now unused — delete them in a cleanup.
-8. **`.reveal` animation is neutralised** by a later `.reveal{opacity:1;transform:none}` rule — content always shows; the class is cosmetic only.
+8. **Unused i18n keys**: `contact.find.contact_label` and `contact.find.contact_value` remain in all 7 blocks after the phone number was removed. Delete them in a cleanup.
+9. **`.reveal` animation is neutralised** by a later `.reveal{opacity:1;transform:none}` rule — content always shows; the class is cosmetic only.
 
 
 ---
