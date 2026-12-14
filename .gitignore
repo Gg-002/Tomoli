@@ -13,3 +13,6 @@ server/data/*.db*
 /*.mp4
 media/
 .tools/
+
+# Raw client drop folder (resized copies live in images/)
+/products/
