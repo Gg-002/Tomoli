@@ -2,7 +2,7 @@
 
 > Static B2B lead-generation website for a Foshan (China) garment manufacturer. 4 pages, vanilla HTML/CSS/JS, **7 languages**, no build step. This file replaces the earlier Codex-style AGENTS.md.
 
-Last verified against the code: **2026-12-07** (assets at `?v=85`).
+Last verified against the code: **2026-12-14** (assets at `?v=86`).
 
 ---
 
@@ -195,7 +195,7 @@ Plus a hidden honeypot (`#website`, positioned off-screen), a `.form-status` liv
 
 - 32px tall, background `--ink`, orange 11px uppercase text.
 - Left: "Guangdong, China · Global OEM / ODM" (`utility.text`).
-- Right: phone `tel:+8675786222188` (display `+86 75786222188`) and `mailto:hello@tomoliapparel.com`, each with an inline SVG icon.
+- Right: `mailto:tomoliapparel@hotmail.com` with an inline SVG icon. The phone number was removed from the utility bar (it still appears in the contact page info).
 
 ### Header (`.site-header`)
 
@@ -298,10 +298,10 @@ Every user-facing string exists in two places that must stay in sync:
 
 ## 10. Cache busting
 
-All four pages reference `styles.css?v=85` and `script.js?v=85` (2 refs per page). When CSS or JS actually changes, bump the number in **all four** files to the same value:
+All four pages reference `styles.css?v=86` and `script.js?v=86` (2 refs per page). When CSS or JS actually changes, bump the number in **all four** files to the same value:
 
 ```bash
-sed -i 's/?v=85/?v=86/g' index.html products.html about.html contact.html
+sed -i 's/?v=86/?v=87/g' index.html products.html about.html contact.html
 ```
 
 HTML-only edits do not need a bump (the HTML itself is not versioned), but bumping is harmless.
