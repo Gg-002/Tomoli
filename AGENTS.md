@@ -2,7 +2,7 @@
 
 > Static B2B lead-generation website for a Foshan (China) garment manufacturer. 4 pages, vanilla HTML/CSS/JS, **7 languages**, no build step. This file replaces the earlier Codex-style AGENTS.md.
 
-Last verified against the code: **2026-12-14** (assets at `?v=87`).
+Last verified against the code: **2026-12-15** (assets at `?v=87`).
 
 ---
 
@@ -106,7 +106,7 @@ Pastel accents (page heroes and the CTA band):
 
 - Dark sections are `.section.dark` (background `--ink`, white text; `.dark .lead` turns `#aab5b1`).
 - The footer is **not** dark: `#f3eee5` cream with ink text.
-- WhatsApp green `#25D366` is now unused: the floating button was removed (only the dead `.whatsapp-float` rule still references it).
+- WhatsApp green `#25D366` is used only by the floating button (restored 2026-12-15).
 
 ### 4.2 Typography
 
@@ -204,7 +204,7 @@ Plus a hidden honeypot (`#website`, positioned off-screen), a `.form-status` liv
 - `.nav` is 82px tall (64px below 680px).
 - Centre: 4 links only — Home / Products / About / Contact. Inner pages hard-code `class="active"` on their own link; the home link has no `active`.
 - Right: language `<select id="lang-select">` (7 options), `.btn-wa-outline` "WhatsApp", `.btn-start` "Start a Project" → `contact.html`. **The Contact page omits the Start a Project button** (no markup, not CSS).
-- **Header CTAs are hidden on mobile** (≤680px): `.btn-wa-outline` and `.btn-start` trigger horizontal overflow (doc width 479px at a 390px viewport), so they are hidden; WhatsApp is reachable from the contact page and the CTA band; Start a Project lives in the CTA band. At ≤400px the logo (30px tall), MENU label and language select shrink so the header fits 320px.
+- **Header CTAs are hidden on mobile** (≤680px): `.btn-wa-outline` and `.btn-start` trigger horizontal overflow (doc width 479px at a 390px viewport), so they are hidden; WhatsApp stays as the floating button and Start a Project lives in the CTA band. At ≤400px the logo (30px tall), MENU label and language select shrink so the header fits 320px.
 - Mobile (≤680px): `.menu-toggle` hamburger with `aria-controls="nav-links"`, toggles `.nav-links.open` + `body.menu-open` (scroll lock), and swaps its own label between `menu_open` / `menu_close` via JS.
 
 ### Footer (`.footer`)
@@ -226,10 +226,10 @@ const SITE_CONFIG = {
 };
 ```
 
-- `initWhatsApp()` rewires **every** `[data-whatsapp]` element on DOM ready. Today: the header outline button (4 pages) and the CTA-band button (home only) — 5 instances total.
+- `initWhatsApp()` rewires **every** `[data-whatsapp]` element on DOM ready. Today: the floating button (4 pages), the header outline button (4 pages) and the CTA-band button (home only) — 9 instances total.
 - URL is `https://wa.me/<number>` plus `?text=encodeURIComponent(message)`. **Never** use `URLSearchParams` here — it may encode spaces as `+` and mishandle newlines. `encodeURIComponent` yields `%0A` for `\n`.
 - If `whatsappNumber` is empty the links fall back to `contact.html`.
-- **No floating button.** The green WhatsApp circle was removed on 2026-12-10 (it overlapped content on small screens). WhatsApp stays reachable from the header and the CTA band.
+- Floating button: fixed, 58×58 (52×52 below 680px), bottom/right 24px (18px mobile), `z-index:99`, WhatsApp green, inline SVG. Markup is duplicated on all 4 pages (restored 2026-12-15; it had been removed on 2026-12-10).
 
 ---
 
@@ -330,6 +330,7 @@ Breakpoints: **980px** (tablet) and **680px** (phone); plus `prefers-reduced-mot
 | `.about-stats` / `.contact-info` | 4 columns | 2 | 1 |
 | `.nav` height | 82px | 82px | 64px |
 | header CTAs (WhatsApp / Start a Project) | shown | shown | hidden (overflow fix) |
+| `.whatsapp-float` | 58px / 24px offset | — | 52px / 18px |
 | `.cta-inner` | 2 columns | 1 column | buttons full width |
 
 The header collapses into the hamburger drawer below 680px, and the hero image moves under the copy.
@@ -411,9 +412,8 @@ These are real mismatches between the code and the intended state — fix when t
 4. **Unused CSS**: `.hero-*` (an older hero layout, no page uses it), `.consent`, `.news-*` / `.gallery-*` / `.process` / `.customer-*` leftovers. (`.form-status` / `.field-error` are now used by the form.) Safe to delete in a dedicated cleanup, not opportunistically.
 5. **`meta.desc.*` translations exist but are never applied** — `applyLanguage()` only updates `document.title`.
 6. **`README.md` is stale**: it mentions `gallery.html` / `factories.html` (which do not exist), port 8000, and calls the site English-only.
-7. **Removed floating WhatsApp**: the `.whatsapp-float` CSS rule and the `floating.whatsapp` i18n key are now unused — delete them in a cleanup.
-8. **Unused i18n keys**: `contact.find.contact_label` and `contact.find.contact_value` remain in all 7 blocks after the phone number was removed. Delete them in a cleanup.
-9. **`.reveal` animation is neutralised** by a later `.reveal{opacity:1;transform:none}` rule — content always shows; the class is cosmetic only.
+7. **Unused i18n keys**: `contact.find.contact_label` and `contact.find.contact_value` remain in all 7 blocks after the phone number was removed. Delete them in a cleanup.
+8. **`.reveal` animation is neutralised** by a later `.reveal{opacity:1;transform:none}` rule — content always shows; the class is cosmetic only.
 
 
 ---
